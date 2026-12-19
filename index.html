@@ -657,8 +657,13 @@
       }
 
       /* ANNIE IELTS · Ivory & Crimson Red — Light Mode */
-      :root { color-scheme: light; }
-      .brand:focus-visible, .nav-link:focus-visible, button:focus-visible, select:focus-visible {
+      :root {
+        color-scheme: light;
+      }
+      .brand:focus-visible,
+      .nav-link:focus-visible,
+      button:focus-visible,
+      select:focus-visible {
         outline: 3px solid #b42332;
         outline-offset: 2px;
       }
@@ -895,11 +900,13 @@
         object-fit: contain;
 
         /* Crimson Red */
-        filter: brightness(0) saturate(100%) invert(19%) sepia(76%) saturate(2521%) hue-rotate(337deg) brightness(91%) contrast(94%);
+        filter: brightness(0) saturate(100%) invert(19%) sepia(76%)
+          saturate(2521%) hue-rotate(337deg) brightness(91%) contrast(94%);
       }
 
       .social-links a:hover img {
-        filter: brightness(0) saturate(100%) invert(19%) sepia(76%) saturate(2521%) hue-rotate(337deg) brightness(91%) contrast(94%);
+        filter: brightness(0) saturate(100%) invert(19%) sepia(76%)
+          saturate(2521%) hue-rotate(337deg) brightness(91%) contrast(94%);
       }
 
       /* Responsive */
@@ -1658,14 +1665,29 @@
           padding: 20px;
         }
       }
-    
+
       /* Light-mode contrast refinements */
-      :root { --muted: #655c60; --teal: #b42332; }
-      .social-links a:hover { background: #f4d2d7; border-color: var(--teal); }
-      .gallery-dot, .learning-carousel-dot { background: #d9b9bf; }
-      .gallery-dot.active, .learning-carousel-dot.active { background: var(--teal); }
-      .speaking-playback audio { color-scheme: light; }
+      :root {
+        --muted: #655c60;
+        --teal: #b42332;
+      }
+      .social-links a:hover {
+        background: #f4d2d7;
+        border-color: var(--teal);
+      }
+      .gallery-dot,
+      .learning-carousel-dot {
+        background: #d9b9bf;
+      }
+      .gallery-dot.active,
+      .learning-carousel-dot.active {
+        background: var(--teal);
+      }
+      .speaking-playback audio {
+        color-scheme: light;
+      }
     </style>
+    <link rel="icon" type="image/png" href="./images/logo.png" />
   </head>
   <body>
     <header>
@@ -1787,9 +1809,7 @@
               <div class="available-empty-icon" aria-hidden="true">▦</div>
               <div>
                 <h3>Hiện chưa có lớp nào mở tuyển sinh</h3>
-                <p>
-                  Các lớp mới và lịch khai giảng sẽ được cập nhật tại đây.
-                </p>
+                <p>Các lớp mới và lịch khai giảng sẽ được cập nhật tại đây.</p>
               </div>
             </div>
           </div>
@@ -1912,7 +1932,6 @@
                 Bắt đầu luyện tập →
               </button>
             </article>
-
           </div>
           <div
             class="learning-carousel-dots"
@@ -2137,9 +2156,7 @@
               <div class="available-empty-icon" aria-hidden="true">▦</div>
               <div>
                 <h3>Hiện chưa có lớp nào mở tuyển sinh</h3>
-                <p>
-                  Các lớp mới và lịch khai giảng sẽ được cập nhật tại đây.
-                </p>
+                <p>Các lớp mới và lịch khai giảng sẽ được cập nhật tại đây.</p>
               </div>
             </div>
           </div>
@@ -3513,12 +3530,13 @@
           category: "LUYỆN NÓI",
           level: "Trung cao cấp – Nâng cao",
           entry: "Đầu vào khoảng IELTS Speaking 5.0",
-          description: "Trung cao cấp – Nâng cao. Dành cho học viên có trình độ IELTS Speaking đầu vào khoảng band 5.0.",
+          description:
+            "Trung cao cấp – Nâng cao. Dành cho học viên có trình độ IELTS Speaking đầu vào khoảng band 5.0.",
           tags: ["Speaking ~5.0 entry", "Part 1 · 2 · 3"],
         },
         // Thêm khóa mới tại đây (mỗi khóa cần page khác nhau).
       ];
-      const visibleCourses = COURSES.filter(c => c.visible === true);
+      const visibleCourses = COURSES.filter((c) => c.visible === true);
       (function () {
         const list = document.getElementById("course-list");
         const track = document.getElementById("learning-carousel-track");
@@ -3528,28 +3546,61 @@
           if (text != null) node.textContent = text;
           return node;
         }
-        if (!visibleCourses.length) list.append(el("p", "sub", "Các khóa học mới sẽ sớm được cập nhật."));
+        if (!visibleCourses.length)
+          list.append(el("p", "sub", "Các khóa học mới sẽ sớm được cập nhật."));
         visibleCourses.forEach((c, i) => {
           const button = el("button", "course-preview");
-          button.type = "button"; button.dataset.go = c.page;
+          button.type = "button";
+          button.dataset.go = c.page;
           const bottom = el("span", "course-preview-bottom");
-          bottom.append(el("span", "", c.entry), el("span", "course-preview-arrow", "Xem chi tiết ↗"));
-          button.append(el("span", "course-preview-index", String(i+1).padStart(2,"0") + " / " + (c.category || "KHÓA HỌC")), el("strong", "", c.name), el("span", "course-preview-level", c.level), bottom);
+          bottom.append(
+            el("span", "", c.entry),
+            el("span", "course-preview-arrow", "Xem chi tiết ↗"),
+          );
+          button.append(
+            el(
+              "span",
+              "course-preview-index",
+              String(i + 1).padStart(2, "0") +
+                " / " +
+                (c.category || "KHÓA HỌC"),
+            ),
+            el("strong", "", c.name),
+            el("span", "course-preview-level", c.level),
+            bottom,
+          );
           list.append(button);
           const tile = el("article", "learning-tile");
           const tags = el("div", "resource-meta");
-          (c.tags || []).forEach(t => tags.append(el("span", "small-pill", t)));
+          (c.tags || []).forEach((t) =>
+            tags.append(el("span", "small-pill", t)),
+          );
           const go = el("button", "primary-cta", "Xem khóa học →");
-          go.type = "button"; go.dataset.go = c.page;
-          tile.append(el("span", "small-pill", "KHÓA HỌC · " + c.name.toUpperCase()), el("h3", "", c.name), el("p", "", c.description), tags, go);
+          go.type = "button";
+          go.dataset.go = c.page;
+          tile.append(
+            el("span", "small-pill", "KHÓA HỌC · " + c.name.toUpperCase()),
+            el("h3", "", c.name),
+            el("p", "", c.description),
+            tags,
+            go,
+          );
           track.append(tile);
           if (!document.getElementById("page-" + c.page)) {
             const section = el("section", "site-page");
-            section.id = "page-" + c.page; section.hidden = true;
+            section.id = "page-" + c.page;
+            section.hidden = true;
             const main = el("main", "wrap courses-page course-detail-page");
             const back = el("button", "course-back", "← Tất cả khóa học");
-            back.type = "button"; back.dataset.go = "courses";
-            main.append(back, el("h1", "", c.name), el("p", "course-detail-lead", c.description), el("p", "sub", c.level), el("p", "sub", c.entry));
+            back.type = "button";
+            back.dataset.go = "courses";
+            main.append(
+              back,
+              el("h1", "", c.name),
+              el("p", "course-detail-lead", c.description),
+              el("p", "sub", c.level),
+              el("p", "sub", c.entry),
+            );
             section.append(main);
             document.getElementById("page-courses").after(section);
           }
@@ -3574,7 +3625,9 @@
         const containers = document.querySelectorAll(
           ".available-classes-content",
         );
-        const openClasses = AVAILABLE_CLASSES.filter(item => visibleCourses.some(c => c.page === item.page));
+        const openClasses = AVAILABLE_CLASSES.filter((item) =>
+          visibleCourses.some((c) => c.page === item.page),
+        );
         if (!containers.length || !openClasses.length) return;
         const grid = document.createElement("div");
         grid.className = "available-class-grid";
@@ -3631,9 +3684,19 @@
     <script>
       (function () {
         function navigate(page, scrollToAbout = false) {
-          const allowed = ["home", "pronunciation", "speaking-practice", "courses", ...visibleCourses.map(c => c.page)];
-          const chosen = allowed.includes(page) ? page : (COURSES.some(c => c.page === page) ? "courses" : "home");
-          document.querySelectorAll(".site-page").forEach(section => {
+          const allowed = [
+            "home",
+            "pronunciation",
+            "speaking-practice",
+            "courses",
+            ...visibleCourses.map((c) => c.page),
+          ];
+          const chosen = allowed.includes(page)
+            ? page
+            : COURSES.some((c) => c.page === page)
+              ? "courses"
+              : "home";
+          document.querySelectorAll(".site-page").forEach((section) => {
             section.hidden = section.id !== "page-" + chosen;
           });
           document.querySelectorAll("[data-page]").forEach((b) => {

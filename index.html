@@ -1738,6 +1738,8 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="./writing-lab/styles.css?v=1" />
+    <link rel="stylesheet" href="./speaking-lab/styles.css?v=1" />
     <link rel="icon" type="image/png" href="./images/logo.png" />
   </head>
   <body>
@@ -1803,6 +1805,7 @@
         <nav class="site-nav" aria-label="Main navigation">
           <button class="nav-link" data-scroll="about">Giới thiệu</button>
 
+          <button class="nav-link" data-page="writing">Luyện viết</button>
           <button class="nav-link" data-page="pronunciation">
             Luyện phát âm
           </button>
@@ -1826,9 +1829,6 @@
             <div class="cta-row">
               <button class="primary-cta" data-go="courses">
                 Khám phá khóa học →
-              </button>
-              <button class="outline-cta" data-go="pronunciation">
-                Luyện phát âm miễn phí →
               </button>
               <button class="outline-cta" data-scroll="about">
                 Tìm hiểu về Annie ↓
@@ -1940,66 +1940,172 @@
             <div class="gallery-dots" id="gallery-dots"></div>
           </div>
         </section>
-        <section class="home-section" id="resources">
-          <div class="eyebrow">TÀI NGUYÊN HỌC TẬP VÀ KHÓA HỌC</div>
-          <div class="learning-carousel-head">
-            <h2 style="margin-bottom: 0">Bắt đầu học ngay</h2>
-            <div class="learning-carousel-controls">
-              <button
-                class="learning-carousel-arrow"
-                id="learning-prev"
-                type="button"
-                aria-label="Mục trước"
-              >
-                ←
-              </button>
-              <button
-                class="learning-carousel-arrow"
-                id="learning-next"
-                type="button"
-                aria-label="Mục tiếp theo"
-              >
-                →
+      </div>
+    </section>
+    <section id="page-writing" class="site-page" hidden>
+      <main class="wrap">
+        <section class="hero writing-hero">
+          <div class="section-label">ANNIE IELTS · WRITING LAB</div>
+          <h1>Phòng luyện viết</h1>
+          <p>
+            Luyện ngữ pháp và dịch Việt – Anh theo ngữ cảnh IELTS. Nắm vững cách
+            sử dụng danh từ và mạo từ qua các câu luyện tập tương tác.
+          </p>
+        </section>
+        <div class="layout">
+          <aside class="sidebar">
+            <div class="side-title">Bài luyện</div>
+            <div class="side-intro">
+              <h2>Danh từ &amp; mạo từ</h2>
+              <p>
+                Nhận diện cách dùng danh từ trong ngữ cảnh và luyện dịch câu
+                IELTS.
+              </p>
+            </div>
+            <div class="filter-panel">
+              <label for="wl-group">Chọn nội dung</label>
+              <select id="wl-group"></select>
+              <!-- Keep the hidden mode field for compatibility with Writing Lab app.js. -->
+              <input type="hidden" id="wl-mode" value="shuffle" />
+              <button class="subtle" id="wl-restart" type="button">
+                <span aria-hidden="true">↻</span> Bắt đầu lại bộ câu
               </button>
             </div>
-          </div>
-          <div
-            class="learning-carousel-track"
-            id="learning-carousel-track"
-            aria-label="Khám phá tài nguyên và khóa học"
-          >
-            <article class="learning-tile">
-              <span class="small-pill">TƯƠNG TÁC · MIỄN PHÍ</span>
-              <h3>Luyện phát âm với bảng IPA</h3>
-              <p>
-                Khám phá 44 âm IPA, nghe phát âm mẫu và luyện tập với từ vựng,
-                câu ví dụ.
-              </p>
-              <div class="resource-meta">
-                <span class="small-pill">44 IPA sounds</span>
-                <span class="small-pill">Free practice</span>
+            <div class="side-stats">
+              <div class="side-title">Tiến độ của bạn</div>
+              <div class="statline">
+                <span>Đã hoàn thành</span><strong id="wl-completed">—</strong>
               </div>
-              <button class="primary-cta" type="button" data-go="pronunciation">
-                Bắt đầu luyện tập →
+              <div
+                class="meter"
+                role="progressbar"
+                aria-label="Tiến độ hoàn thành"
+              >
+                <div id="wl-overall-meter"></div>
+              </div>
+              <div class="statgrid">
+                <div>
+                  <strong id="wl-type-accuracy">—</strong
+                  ><span>Phân loại đúng</span>
+                </div>
+                <div>
+                  <strong id="wl-review-count">0</strong><span>Cần ôn lại</span>
+                </div>
+              </div>
+              <button id="wl-review" class="secondary full" type="button">
+                Ôn câu sai
               </button>
-            </article>
-          </div>
-          <div
-            class="learning-carousel-dots"
-            id="learning-carousel-dots"
-            aria-label="Vị trí carousel"
-          ></div>
-        </section>
-      </div>
+              <button id="wl-reset-all" class="text-button" type="button">
+                Xóa toàn bộ tiến độ
+              </button>
+            </div>
+            <div class="legend">
+              <span class="legend-chip c">C</span
+              ><span>Countable – đếm được</span
+              ><span class="legend-chip u">U</span
+              ><span>Uncountable – không đếm được</span
+              ><span class="legend-chip x">★</span
+              ><span>Cách dùng đặc biệt</span>
+            </div>
+          </aside>
+          <section class="workspace">
+            <div class="workspace-heading">
+              <div>
+                <div class="breadcrumb">GRAMMAR / NOUNS</div>
+                <h2>Countable or uncountable?</h2>
+                <p>
+                  Phân loại danh từ được tô màu, rồi dịch cả câu sang tiếng Anh.
+                </p>
+              </div>
+              <div class="total-pill" id="wl-total-pill"></div>
+            </div>
+            <div class="session-bar">
+              <div>
+                <strong id="wl-session-label">Luyện tổng hợp</strong
+                ><span id="wl-position"></span>
+              </div>
+              <div class="meter"><div id="wl-session-meter"></div></div>
+            </div>
+            <div id="wl-exercise"></div>
+            <div class="bottom-nav" id="wl-nav">
+              <button id="wl-prev" class="secondary">Câu trước</button
+              ><button id="wl-skip" class="text-button">Bỏ qua câu này</button
+              ><button id="wl-next" class="primary" disabled>
+                Câu tiếp theo
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+      <div id="wl-toast" role="status" class="toast" hidden></div>
     </section>
     <section id="page-speaking-practice" class="site-page" hidden>
       <main class="wrap speaking-practice-page">
         <div class="eyebrow">ANNIE IELTS · SPEAKING PRACTICE</div>
         <h1>Luyện nói tiếng Anh</h1>
         <p class="speaking-practice-lead">
-          Ghi âm câu trả lời và xem lời nói được chuyển thành văn bản ngay trong
-          lúc luyện tập.
+          Đã update bộ Forcast Speaking 2026 mới nhất. Chọn Part để luyện theo
+          câu hỏi ngẫu nhiên. Ghi âm câu trả lời và xem lời nói được chuyển
+          thành văn bản ngay trong lúc luyện tập.
         </p>
+        <section class="sp-question-panel" aria-labelledby="sp-panel-heading">
+          <div class="sp-top">
+            <h2 id="sp-panel-heading">Chọn phần luyện nói</h2>
+            <span id="sp-count" class="sp-count"></span>
+          </div>
+          <div
+            class="sp-parts"
+            role="group"
+            aria-label="Chọn IELTS Speaking Part"
+          >
+            <button
+              type="button"
+              class="sp-part active"
+              data-sp-part="1"
+              aria-pressed="true"
+            >
+              Part 1
+            </button>
+            <button
+              type="button"
+              class="sp-part"
+              data-sp-part="2"
+              aria-pressed="false"
+            >
+              Part 2
+            </button>
+            <button
+              type="button"
+              class="sp-part"
+              data-sp-part="3"
+              aria-pressed="false"
+            >
+              Part 3
+            </button>
+          </div>
+          <div
+            id="sp-question-card"
+            class="sp-question-card"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <p id="sp-topic" class="sp-topic"></p>
+            <p id="sp-question" class="sp-question">Đang tải câu hỏi…</p>
+            <div id="sp-cues" class="sp-cues" hidden>
+              <p>You should say:</p>
+              <ul id="sp-cue-list" class="sp-cue-list"></ul>
+              <p id="sp-follow-up"></p>
+            </div>
+          </div>
+          <div class="sp-question-actions">
+            <p id="sp-lock-note" class="sp-lock-note" hidden>
+              Dừng ghi âm để đổi câu hỏi.
+            </p>
+            <button id="sp-random" type="button" class="primary-cta">
+              Câu hỏi ngẫu nhiên ↻
+            </button>
+          </div>
+        </section>
         <div class="speaking-practice-panel">
           <div class="speaking-recorder-head">
             <div>
@@ -3737,6 +3843,7 @@
         function navigate(page, scrollToAbout = false) {
           const allowed = [
             "home",
+            "writing",
             "pronunciation",
             "speaking-practice",
             "courses",
@@ -4606,5 +4713,23 @@
         });
       })();
     </script>
+    <script>
+      // Writing Lab: use random order for all future practice sessions.
+      // Keep saved records, the current question and the existing session intact.
+      (() => {
+        const key = "annie-ielts-nouns-v1";
+        try {
+          const saved = JSON.parse(localStorage.getItem(key));
+          if (saved?.state && saved.state.mode !== "shuffle") {
+            saved.state.mode = "shuffle";
+            localStorage.setItem(key, JSON.stringify(saved));
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <script src="./writing-lab/data.js?v=1"></script>
+    <script src="./writing-lab/app.js?v=3"></script>
+    <script src="./speaking-lab/data.js?v=1"></script>
+    <script src="./speaking-lab/app.js?v=1"></script>
   </body>
 </html>

@@ -11,20 +11,45 @@
       name: "Đếm được",
       english: "Countable",
       symbol: "C",
+      detail: "Dùng được ở dạng số ít hoặc số nhiều",
     },
     U: {
       name: "Không đếm được",
       english: "Uncountable",
       symbol: "U",
-    },
-    X: {
-      name: "Đặc biệt",
-      english: "Special use",
-      symbol: "★",
+      detail: "Không dùng a/an trực tiếp hoặc dạng số nhiều trong nghĩa này",
     },
   };
 
+  // Giữ nguyên khóa lưu trữ để không làm mất tiến độ của học viên cũ.
   const KEY = "annie-ielts-nouns-v1";
+  const CLASSIFICATION_VERSION = 2;
+  const GROUPING_VERSION = 1;
+
+  function expectedChoice(q) {
+    return q.quiz ? q.quiz.correct : q.type;
+  }
+
+  function answerLabel(q) {
+    return q.quiz ? q.quiz.label : TYPES[q.type].name;
+  }
+
+  function optionsFor(q) {
+    return q.quiz
+      ? q.quiz.options.map((option, i) => [
+          option.id,
+          {
+            name: option.label,
+            detail: option.detail,
+            symbol: String.fromCharCode(65 + i),
+          },
+        ])
+      : Object.entries(TYPES);
+  }
+
+  function isCorrect(q, a) {
+    return a.choice === expectedChoice(q);
+  }
 
   // ==============================
   // GEMINI API CONFIGURATION
@@ -39,8 +64,6 @@
   const GROUPS = [
     ["all", "Tất cả câu hỏi"],
     ["Cơ bản", "Cơ bản"],
-    ["Task 2 · Hai cách dùng", "Task 2 · Hai cách dùng"],
-    ["Task 1 · Hai cách dùng", "Task 1 · Hai cách dùng"],
     ...Object.entries({
       Education: "Giáo dục",
       Environment: "Môi trường",
@@ -102,16 +125,56 @@
   let state = saved.state;
   let timer;
 
+  // Những câu được đổi cách chấm cần được làm lại bước 1.
+  // Không xoá bản dịch, đánh giá bản dịch, ID câu hay tiến độ tổng.
+  if (saved.classificationVersion !== CLASSIFICATION_VERSION) {
+    const revisedIds = new Set([
+      46, 48, 99, 101, 103, 119, 131, 142, 156, 157, 171, 173, 193, 214, 244,
+      245,
+    ]);
+    for (const [id, r] of Object.entries(records)) {
+      if (
+        r &&
+        revisedIds.has(Number(id)) &&
+        typeof r.typeCorrect === "boolean"
+      ) {
+        r.typeCorrect = null;
+        r.typePending = true;
+      }
+    }
+    if (state?.attempts) {
+      for (const [id, attempt] of Object.entries(state.attempts)) {
+        if (!attempt) continue;
+        if (revisedIds.has(Number(id)) || attempt.choice === "X") {
+          attempt.choice = null;
+          attempt.checked = false;
+          attempt.checking = false;
+          attempt.reviewText = null;
+        }
+      }
+    }
+  }
+
   function persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ records, state }));
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({
+          records,
+          state,
+          classificationVersion: CLASSIFICATION_VERSION,
+          groupingVersion: GROUPING_VERSION,
+        }),
+      );
     } catch {}
   }
 
   function needsReview(id) {
     const r = records[id];
 
-    return r && (r.typeCorrect === false || r.self === "review");
+    return (
+      r && (r.typePending || r.typeCorrect === false || r.self === "review")
+    );
   }
 
   function newSession(group = "all", mode = "shuffle") {
@@ -134,6 +197,36 @@
     persist();
   }
 
+  // Chuyển bộ câu đang mở từ nhóm cũ sang nhóm mới, giữ thứ tự, vị trí,
+  // lựa chọn và bản dịch đang làm. Các câu vừa được thêm nối vào cuối bộ.
+  if (
+    saved.groupingVersion !== GROUPING_VERSION &&
+    state &&
+    Array.isArray(state.ids) &&
+    state.ids.every((id) => byId[id]) &&
+    state.attempts &&
+    Number.isInteger(state.index) &&
+    state.index >= 0 &&
+    state.index <= state.ids.length
+  ) {
+    const removedGroups = ["Task 2 · Hai cách dùng", "Task 1 · Hai cách dùng"];
+    if (removedGroups.includes(state.group)) state.group = "all";
+    if (
+      state.group !== "review" &&
+      GROUPS.some(([group]) => group === state.group)
+    ) {
+      const existing = new Set(state.ids);
+      const addedIds = QUESTIONS.filter(
+        (q) =>
+          (state.group === "all" || q.group === state.group) &&
+          !existing.has(q.id),
+      ).map((q) => q.id);
+      state.ids = state.ids.concat(
+        state.mode === "shuffle" ? shuffle(addedIds) : addedIds,
+      );
+    }
+  }
+
   if (
     !state ||
     !Array.isArray(state.ids) ||
@@ -152,6 +245,7 @@
   for (const attempt of Object.values(state.attempts)) {
     attempt.checking = false;
   }
+  persist();
 
   function getQ() {
     return byId[state.ids[state.index]];
@@ -188,7 +282,7 @@
 Hãy nhận xét bản dịch tiếng Anh của học viên dựa trên thông tin sau:
 
 - Câu gốc tiếng Việt: "${q.vi.replace(/\*\*/g, "")}"
-- Từ khóa trọng tâm: "${q.lemma}" (Loại danh từ yêu cầu: ${TYPES[q.type].english}, Mạo từ gợi ý: ${q.article})
+- Từ khóa trọng tâm: "${q.lemma}" (Cách dùng cần luyện: ${answerLabel(q)}, Mạo từ/từ hạn định trong mẫu: ${q.article})
 - Đáp án mẫu tham khảo: "${q.answer.replace(/\*\*/g, "")}"
 - Câu dịch của học viên: "${draft}"
 
@@ -197,7 +291,7 @@ Xưng hô tôi và bạn
 Đừng dùng dấu * ở câu trả lời
 Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý dưới đây:
 1. Đánh giá chung: Đạt / Gần đạt / Cần sửa (chấp nhận các cách diễn đạt tự nhiên khác miễn đúng ngữ pháp và sát nghĩa).
-2. Kiểm tra danh từ & mạo từ: Học viên đã chia đúng dạng danh từ (${TYPES[q.type].name}) và mạo từ của từ "${q.lemma}" chưa?
+2. Kiểm tra danh từ & mạo từ: Học viên đã chia đúng dạng danh từ (${answerLabel(q)}) và mạo từ của từ "${q.lemma}" chưa?
 3. Góp ý sửa lỗi (nếu có): Chỉ ra lỗi ngữ pháp/từ vựng và viết lại 1 câu gợi ý tự nhiên hơn dựa trên chính câu của học viên.`;
 
     const controller = new AbortController();
@@ -341,7 +435,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
   function setRecord(q, a) {
     records[q.id] = {
-      typeCorrect: a.choice === q.type,
+      typeCorrect: isCorrect(q, a),
       self: a.self || records[q.id]?.self || null,
     };
 
@@ -402,7 +496,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       state.group === "all"
         ? "Luyện tổng hợp"
         : state.group === "review"
-          ? "Ôn lại câu sai"
+          ? "Ôn lại câu cần luyện"
           : state.group;
 
     $("position").textContent = current
@@ -418,7 +512,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
     if (!current) {
       const correct = Object.entries(state.attempts).filter(
-        ([id, a]) => a.checked && a.choice === byId[id].type,
+        ([id, a]) => a.checked && isCorrect(byId[id], a),
       ).length;
 
       const classified = Object.values(state.attempts).filter(
@@ -431,12 +525,12 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         (!len ? "Chưa có câu cần ôn" : "Đã đến cuối bộ câu") +
         "</h3><p>" +
         (!len
-          ? "Các câu phân loại sai hoặc cần luyện dịch lại sẽ xuất hiện ở đây."
+          ? "Các câu nhận diện sai, cần luyện dịch lại hoặc có quy tắc mới sẽ xuất hiện ở đây."
           : "Bạn đã hoàn thành " +
             done +
             " / " +
             len +
-            " câu.<br>Phân loại đúng: " +
+            " câu.<br>Nhận diện đúng: " +
             correct +
             " / " +
             classified +
@@ -446,7 +540,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         (len ? "Luyện lại bộ câu" : "Luyện tổng hợp") +
         '</button><button id="wl-finish-review" class="primary" ' +
         (QUESTIONS.some((q) => needsReview(q.id)) ? "" : "disabled") +
-        ">Ôn câu sai</button></div></div>";
+        ">Ôn câu cần luyện</button></div></div>";
 
       $("again").onclick = () => {
         newSession(len ? state.group : "all", state.mode);
@@ -462,14 +556,16 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       return;
     }
 
-    const correct = a.choice === current.type;
-
-    const choices = Object.entries(TYPES)
+    const correct = isCorrect(current, a);
+    const correctName = answerLabel(current);
+    const targetHead = current.head || current.lemma;
+    const targetForm = current.answer.match(/\*\*(.*?)\*\*/)?.[1] || targetHead;
+    const choices = optionsFor(current)
       .map(
         ([v, t]) =>
           '<button type="button" class="choice ' +
           (a.checked
-            ? v === current.type
+            ? v === expectedChoice(current)
               ? "correct"
               : v === a.choice
                 ? "wrong"
@@ -484,33 +580,52 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
           '" ' +
           (a.checked ? "disabled" : "") +
           '><span class="symbol">' +
-          t.symbol +
+          esc(t.symbol) +
           '</span><span><span class="choice-name">' +
-          t.name +
+          esc(t.name) +
           "</span><small>" +
-          t.english +
+          esc(t.english ? t.english + " · " + t.detail : t.detail) +
           "</small></span></button>",
       )
       .join("");
 
     const explanation =
       current.note ||
-      current.meaning ||
-      (current.type === "C"
-        ? "Danh từ chính có thể đếm được trong ngữ cảnh này."
-        : current.type === "U"
-          ? "Danh từ chính được dùng với nghĩa không đếm được trong ngữ cảnh này."
-          : "Đây là cách dùng tập hợp hoặc cấu trúc đặc biệt.");
+      (current.meaning ? current.meaning.replace(/[.!]$/, "") + ". " : "") +
+        (current.type === "C"
+          ? "Trong nghĩa này, " +
+            targetHead +
+            " là danh từ đếm được; có thể dùng dạng số ít hoặc số nhiều."
+          : "Trong nghĩa này, " +
+            targetHead +
+            " là danh từ không đếm được; không dùng a/an trực tiếp hoặc thêm -s để đếm.");
+
+    const target =
+      '<p class="target-word"> <strong>' +
+      esc(current.lemma) +
+      "</strong>" +
+      (targetHead !== current.lemma
+        ? " <span>(danh từ chính: <strong>" +
+          esc(targetHead) +
+          "</strong>)</span>"
+        : "") +
+      "</p>";
+
+    const stepPrompt = current.quiz
+      ? "<div><h3>Chọn cách dùng đúng</h3><p>" +
+        esc(current.quiz.prompt) +
+        "</p></div>"
+      : "<div><h3>Danh từ này có đếm được không?</h3><p>Xét nghĩa trong câu của từ tiếng Anh được cho, không dựa riêng vào số nhiều hay mạo từ trong tiếng Việt.</p></div>";
 
     const feedback = a.checked
       ? '<div class="feedback ' +
         (correct ? "" : "wrong") +
         '" role="status"><div class="feedback-head"><span>' +
-        (correct ? "✓ Chính xác!" : "Đáp án: " + TYPES[current.type].name) +
+        (correct ? "✓ Chính xác! · " : "Đáp án: ") +
+        esc(correctName) +
         "</span>" +
-        (correct ? " · " + TYPES[current.type].name : "") +
-        '</div><p>Từ khóa: <span class="word">' +
-        esc(current.lemma) +
+        '</div><p>Dạng trong câu mẫu: <span class="word">' +
+        esc(targetForm) +
         "</span></p><p>" +
         esc(explanation) +
         "</p></div>"
@@ -548,11 +663,9 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         '</div><div class="model-sentence">' +
         rich(current.answer) +
         '</div><span class="article">' +
-        esc(articleLabel(current.article)) +
+        esc("Mạo từ / từ hạn định: " + articleLabel(current.article)) +
         '</span><span class="article">' +
-        TYPES[current.type].symbol +
-        " · " +
-        TYPES[current.type].name +
+        esc(correctName) +
         "</span>" +
         (reviewBox ||
           "<p>" +
@@ -581,12 +694,15 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       esc(current.group) +
       '</span></div><p class="sentence">' +
       rich(current.vi) +
-      '</p></div><section class="step">' +
+      "</p>" +
+      target +
+      '</div><section class="step">' +
       '<div class="step-heading">' +
       '<div class="step-badge">1</div>' +
-      "<div><h3>Danh từ thuộc loại nào?</h3>" +
-      "<p>Xét phần được tô màu trong câu.</p>" +
-      '</div></div><div class="choices">' +
+      stepPrompt +
+      '</div><div class="choices' +
+      (current.quiz ? " usage-choices" : "") +
+      '" role="group" aria-label="Các lựa chọn">' +
       choices +
       "</div>" +
       (!a.checked
@@ -601,17 +717,25 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       '"><div class="step-heading">' +
       '<div class="step-badge">2</div>' +
       "<div><h3>Dịch câu sang tiếng Anh</h3><p>" +
-      (a.checked
-        ? "Sử dụng từ khóa và dạng danh từ phù hợp."
-        : "Hoàn thành bước 1 để mở phần dịch câu.") +
+      (a.checked ? "" : "Hoàn thành bước 1 để mở phần dịch câu.") +
       "</p></div>" +
       (!a.checked ? '<div class="locked-label">🔒 Chưa mở</div>' : "") +
       "</div>" +
       (a.checked
-        ? '<label class="textarea-label" for="wl-translation">' +
+        ? '<div class="translation-editor" id="wl-translation-editor">' +
+          '<div class="translation-source">' +
+          '<div class="textarea-label"><span>Câu tiếng Việt</span><span>VI</span></div>' +
+          '<div class="translation-source-card">' +
+          '<p class="translation-sentence" id="wl-source-sentence">' +
+          rich(current.vi) +
+          "</p>" +
+          target +
+          "</div></div>" +
+          '<div class="translation-entry">' +
+          '<label class="textarea-label" for="wl-translation">' +
           "<span>Bản dịch của bạn</span><span>EN</span>" +
           "</label>" +
-          '<textarea id="wl-translation" placeholder="Write your English sentence here…" ' +
+          '<textarea id="wl-translation" aria-describedby="wl-source-sentence" placeholder="Write your English sentence here…" ' +
           (a.revealed ? "readonly" : "") +
           ">" +
           esc(a.draft) +
@@ -622,6 +746,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
               (!a.draft.trim() ? "disabled" : "") +
               ">Kiểm tra</button></div>"
             : "") +
+          "</div></div>" +
           model
         : "") +
       "</section></article>";
@@ -651,8 +776,16 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         setRecord(current, a);
         render();
 
-        $("translation")?.focus({
-          preventScroll: true,
+        // Hiện cả câu gốc và ô nhập cùng lúc. Trên điện thoại, không tự mở
+        // bàn phím ảo để học sinh đọc câu gốc trước khi bắt đầu gõ.
+        if (innerWidth > 650 && !matchMedia("(pointer: coarse)").matches) {
+          $("translation")?.focus({ preventScroll: true });
+        }
+        $("translation-editor")?.scrollIntoView({
+          block: "nearest",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
         });
       };
     }
@@ -742,7 +875,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
     );
 
     $("prev").disabled = state.index === 0;
-    $("next").disabled = !a.self;
+    $("next").disabled = !a.checked || !a.self;
 
     $("next").textContent =
       state.index === len - 1 ? "Hoàn thành bộ câu" : "Câu tiếp theo";
@@ -758,12 +891,14 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
     persist();
     render();
 
-    if (innerWidth < 650) {
-      root.querySelector(".workspace-heading").scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    // Khi chuyển câu từ cuối bài, đưa câu hỏi mới trở lại tầm nhìn trên
+    // cả desktop lẫn mobile, thay vì để trang ở vị trí đáp án cũ.
+    $("exercise").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
   }
 
   $("group").onchange = (e) => {

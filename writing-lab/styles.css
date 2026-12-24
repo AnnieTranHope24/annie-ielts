@@ -284,7 +284,6 @@
 #page-writing .prompt {
   padding: 24px 26px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(115deg, var(--wl-rose), #fff 92%);
 }
 #page-writing .eyebrow {
   display: flex;

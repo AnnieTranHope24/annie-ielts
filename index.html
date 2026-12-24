@@ -1877,6 +1877,42 @@
     <link rel="stylesheet" href="./writing-lab/styles.css?v=3" />
     <link rel="stylesheet" href="./speaking-lab/styles.css?v=1" />
     <link rel="icon" type="image/png" href="./images/logo.png" />
+
+    <!-- Speaking Lab: same header spacing, width, and title scale as the other labs. -->
+    <style>
+      #page-speaking-practice .speaking-practice-page {
+        max-width: 1120px;
+        padding: 37px 22px 95px;
+      }
+      #page-speaking-practice .speaking-practice-page h1 {
+        font-size: clamp(29px, 5vw, 48px);
+        line-height: 1.1;
+        margin: 10px 0;
+      }
+      #page-speaking-practice .speaking-practice-page > .eyebrow {
+        font-size: 12px;
+        font-weight: 850;
+        letter-spacing: 0.1em;
+      }
+      #page-speaking-practice .sp-question-panel,
+      #page-speaking-practice .speaking-practice-panel {
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+        box-sizing: border-box;
+      }
+      @media (min-width: 901px) {
+        #page-speaking-practice .sp-question-panel,
+        #page-speaking-practice .speaking-practice-panel {
+          padding: 28px;
+        }
+      }
+      @media (max-width: 650px) {
+        #page-speaking-practice .speaking-practice-page {
+          padding: 24px 22px 60px;
+        }
+      }
+    </style>
   </head>
   <body>
     <header>
@@ -2079,7 +2115,7 @@
     <section id="page-writing" class="site-page" hidden>
       <main class="wrap">
         <section class="hero writing-hero">
-          <div class="section-label">ANNIE IELTS · WRITING LAB</div>
+          <div class="section-label">WRITING LAB</div>
           <h1>Phòng luyện viết</h1>
           <p></p>
         </section>
@@ -2159,8 +2195,8 @@
     </section>
     <section id="page-speaking-practice" class="site-page" hidden>
       <main class="wrap speaking-practice-page">
-        <div class="eyebrow">ANNIE IELTS · SPEAKING PRACTICE</div>
-        <h1>Luyện nói tiếng Anh</h1>
+        <div class="eyebrow">SPEAKING LAB</div>
+        <h1>Phòng luyện nói</h1>
         <p class="speaking-practice-lead">
           Đã update bộ Forcast Speaking 2026 mới nhất. Chọn Part để luyện theo
           câu hỏi ngẫu nhiên. Ghi âm câu trả lời bên dưới.
@@ -2297,6 +2333,7 @@
     <section id="page-pronunciation" class="site-page" hidden>
       <main class="wrap">
         <section class="hero">
+          <div class="section-label">PRONUNCIATION LAB</div>
           <h1>Phòng luyện phát âm</h1>
         </section>
         <nav class="pronunciation-modes" aria-label="Nội dung luyện phát âm">

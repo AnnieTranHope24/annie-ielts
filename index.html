@@ -1991,12 +1991,6 @@
                 Xóa toàn bộ tiến độ
               </button>
             </div>
-            <div class="legend">
-              <span class="legend-chip c">C</span
-              ><span>Countable – đếm được</span
-              ><span class="legend-chip u">U</span
-              ><span>Uncountable – không đếm được</span>
-            </div>
           </aside>
           <section class="workspace">
             <div class="workspace-heading">
@@ -2175,17 +2169,6 @@
           ><button class="pill" data-filter="vowels">Nguyên âm đơn (12)</button
           ><button class="pill" data-filter="dip">Nguyên âm đôi (8)</button
           ><button class="pill" data-filter="consonants">Phụ âm (24)</button>
-          <div class="right">
-            <label for="accent" class="count">Giọng đọc</label
-            ><select id="accent">
-              <option value="en-US" selected>Giọng Anh–Mỹ</option>
-              <option value="en-GB">Giọng Anh–Anh</option></select
-            ><label for="speed" class="count">Tốc độ</label
-            ><select id="speed">
-              <option value="0.8">Chậm</option>
-              <option value="1" selected>Bình thường</option>
-            </select>
-          </div>
         </div>
         <nav class="vowels" id="vowels" aria-label="Chọn âm IPA"></nav>
         <div class="main">
@@ -3518,30 +3501,308 @@
       function plain(s) {
         return s.replace(/\*\*/g, "");
       }
+      // Recorded sentence audio. The IPA + text key keeps existing recordings
+      // correctly matched even if the order of pronunciation items changes.
+      const pronunciationSentenceAudioFiles = new Map([
+        ["iː|I can see three green trees.", "001.mp3"],
+        ["iː|The teacher is reading.", "002.mp3"],
+        ["iː|Please leave the keys here.", "003.mp3"],
+        ["iː|The sheep are near the field.", "004.mp3"],
+        ["iː|We found a quiet beach by the sea.", "005.mp3"],
+        ["ɪ|Please sit next to me.", "006.mp3"],
+        ["ɪ|The ship is very big.", "007.mp3"],
+        ["ɪ|I live in this city.", "008.mp3"],
+        ["ɪ|There are six little fish.", "009.mp3"],
+        ["ɪ|Open the window a little.", "010.mp3"],
+        ["e|My bed is next to the window.", "011.mp3"],
+        ["e|She has a red pen.", "012.mp3"],
+        ["e|I had bread for breakfast.", "013.mp3"],
+        ["e|My best friend is here.", "014.mp3"],
+        ["e|There are ten books on the desk.", "015.mp3"],
+        ["æ|The cat is in my bag.", "016.mp3"],
+        ["æ|I have a black backpack.", "017.mp3"],
+        ["æ|My family makes me happy.", "018.mp3"],
+        ["æ|She has an apple in her hand.", "019.mp3"],
+        ["æ|We have a plan for Saturday.", "020.mp3"],
+        ["ɑː|My father drives a car.", "021.mp3"],
+        ["ɑː|We walked through the park.", "022.mp3"],
+        ["ɑː|The class will start soon.", "023.mp3"],
+        ["ɑː|Learning a language takes hard work.", "024.mp3"],
+        ["ɑː|There are flowers in the garden.", "025.mp3"],
+        ["ɒ|The coffee is very hot.", "026.mp3"],
+        ["ɒ|My dog is near the box.", "027.mp3"],
+        ["ɒ|Look at the clock.", "028.mp3"],
+        ["ɒ|We need to stop at the shop.", "029.mp3"],
+        ["ɒ|It is not far from here.", "030.mp3"],
+        ["ɔː|I thought about the question.", "031.mp3"],
+        ["ɔː|We walk every morning.", "032.mp3"],
+        ["ɔː|Please close the door.", "033.mp3"],
+        ["ɔː|There are four small cups.", "034.mp3"],
+        ["ɔː|Can we talk after class?", "035.mp3"],
+        ["ʊ|Put the book on the table.", "036.mp3"],
+        ["ʊ|That is a good idea.", "037.mp3"],
+        ["ʊ|Look at the picture.", "038.mp3"],
+        ["ʊ|I like to cook at home.", "039.mp3"],
+        ["ʊ|The room is full of people.", "040.mp3"],
+        ["uː|The food is delicious.", "041.mp3"],
+        ["uː|My school has a swimming pool.", "042.mp3"],
+        ["uː|The moon looks beautiful tonight.", "043.mp3"],
+        ["uː|I will be home soon.", "044.mp3"],
+        ["uː|Please choose the blue one.", "045.mp3"],
+        ["ʌ|The sun is shining.", "046.mp3"],
+        ["ʌ|I take the bus to work.", "047.mp3"],
+        ["ʌ|We had lunch together.", "048.mp3"],
+        ["ʌ|Learning English can be fun.", "049.mp3"],
+        ["ʌ|I love this cup.", "050.mp3"],
+        ["ɜː|The bird is singing.", "051.mp3"],
+        ["ɜː|I work in the city.", "052.mp3"],
+        ["ɜː|We learn a new word every day.", "053.mp3"],
+        ["ɜː|This is my first lesson.", "054.mp3"],
+        ["ɜː|She wants to travel around the world.", "055.mp3"],
+        ["ə|Tell me about your day.", "056.mp3"],
+        ["ə|Let us try again.", "057.mp3"],
+        ["ə|I ate a banana this morning.", "058.mp3"],
+        ["ə|Our teacher is very helpful.", "059.mp3"],
+        ["ə|We can discuss the problem today.", "060.mp3"],
+        ["eɪ|Have a great day.", "061.mp3"],
+        ["eɪ|Let's play a game.", "062.mp3"],
+        ["eɪ|Please wait for me.", "063.mp3"],
+        ["eɪ|I made a cake.", "064.mp3"],
+        ["eɪ|The train is late.", "065.mp3"],
+        ["aɪ|It's my turn.", "066.mp3"],
+        ["aɪ|I like this song.", "067.mp3"],
+        ["aɪ|We have five minutes.", "068.mp3"],
+        ["aɪ|The night is quiet.", "069.mp3"],
+        ["aɪ|Please write your name.", "070.mp3"],
+        ["ɔɪ|The boy has a toy.", "071.mp3"],
+        ["ɔɪ|I enjoy this class.", "072.mp3"],
+        ["ɔɪ|Please join us.", "073.mp3"],
+        ["ɔɪ|That is a good point.", "074.mp3"],
+        ["ɔɪ|I heard a strange noise.", "075.mp3"],
+        ["aʊ|I need it now.", "076.mp3"],
+        ["aʊ|How are you?", "077.mp3"],
+        ["aʊ|Our house is small.", "078.mp3"],
+        ["aʊ|The music is too loud.", "079.mp3"],
+        ["aʊ|We walked around town.", "080.mp3"],
+        ["əʊ|Let's go home.", "081.mp3"],
+        ["əʊ|Please open the door.", "082.mp3"],
+        ["əʊ|My phone is new.", "083.mp3"],
+        ["əʊ|The boat is moving.", "084.mp3"],
+        ["əʊ|Drive slow on this road.", "085.mp3"],
+        ["ɪə|Come near me.", "086.mp3"],
+        ["ɪə|I can hear you clearly.", "087.mp3"],
+        ["ɪə|We are here today.", "088.mp3"],
+        ["ɪə|That is a good idea.", "089.mp3"],
+        ["ɪə|A new sign may appear.", "090.mp3"],
+        ["eə|Brush your hair.", "091.mp3"],
+        ["eə|Please take care.", "092.mp3"],
+        ["eə|We can share a chair.", "093.mp3"],
+        ["eə|Where is my bag?", "094.mp3"],
+        ["eə|Walk down the stairs.", "095.mp3"],
+        ["ʊə|We went on a tour.", "096.mp3"],
+        ["ʊə|The water is pure.", "097.mp3"],
+        ["ʊə|She is curious.", "098.mp3"],
+        ["ʊə|Keep your bag secure.", "099.mp3"],
+        ["ʊə|We traveled across Europe.", "100.mp3"],
+        ["p|Pass me the pen.", "101.mp3"],
+        ["p|The paper is white.", "102.mp3"],
+        ["p|We met at the park.", "103.mp3"],
+        ["p|The apple is red.", "104.mp3"],
+        ["p|Please stop here.", "105.mp3"],
+        ["b|Read this book.", "106.mp3"],
+        ["b|The baby is sleeping.", "107.mp3"],
+        ["b|It's a big table.", "108.mp3"],
+        ["b|I bought a blue bag.", "109.mp3"],
+        ["b|She has a new job.", "110.mp3"],
+        ["t|Would you like tea?", "111.mp3"],
+        ["t|What time is it?", "112.mp3"],
+        ["t|There are ten chairs.", "113.mp3"],
+        ["t|Drink some water.", "114.mp3"],
+        ["t|The cat is sleeping.", "115.mp3"],
+        ["d|The dog is friendly.", "116.mp3"],
+        ["d|Have a nice day.", "117.mp3"],
+        ["d|Close the door.", "118.mp3"],
+        ["d|Dinner is ready.", "119.mp3"],
+        ["d|That's a good idea.", "120.mp3"],
+        ["k|The cat is black.", "121.mp3"],
+        ["k|I drink coffee.", "122.mp3"],
+        ["k|We go to school.", "123.mp3"],
+        ["k|Come back soon.", "124.mp3"],
+        ["k|Please be kind.", "125.mp3"],
+        ["ɡ|Let's go.", "126.mp3"],
+        ["ɡ|We played a game.", "127.mp3"],
+        ["ɡ|Give me a minute.", "128.mp3"],
+        ["ɡ|The grass is green.", "129.mp3"],
+        ["ɡ|I have a bag.", "130.mp3"],
+        ["f|I like fish.", "131.mp3"],
+        ["f|We have five books.", "132.mp3"],
+        ["f|Answer the phone.", "133.mp3"],
+        ["f|Drink your coffee.", "134.mp3"],
+        ["f|We laugh together.", "135.mp3"],
+        ["v|It's very nice.", "136.mp3"],
+        ["v|I know her voice.", "137.mp3"],
+        ["v|Let's visit them.", "138.mp3"],
+        ["v|I watch a video.", "139.mp3"],
+        ["v|We live nearby.", "140.mp3"],
+        ["θ|I think so.", "141.mp3"],
+        ["θ|I have three books.", "142.mp3"],
+        ["θ|Thank you.", "143.mp3"],
+        ["θ|She is thirty.", "144.mp3"],
+        ["θ|Brush your teeth.", "145.mp3"],
+        ["ð|This is my bag.", "146.mp3"],
+        ["ð|That is a good idea.", "147.mp3"],
+        ["ð|These shoes are new.", "148.mp3"],
+        ["ð|My mother is here.", "149.mp3"],
+        ["ð|The weather is nice.", "150.mp3"],
+        ["s|I can see you.", "151.mp3"],
+        ["s|The sun is bright.", "152.mp3"],
+        ["s|I have six pens.", "153.mp3"],
+        ["s|Our lesson starts now.", "154.mp3"],
+        ["s|I missed the bus.", "155.mp3"],
+        ["z|Let's visit the zoo.", "156.mp3"],
+        ["z|The answer is zero.", "157.mp3"],
+        ["z|Close your zip.", "158.mp3"],
+        ["z|I love music.", "159.mp3"],
+        ["z|Her eyes are blue.", "160.mp3"],
+        ["ʃ|She is kind.", "161.mp3"],
+        ["ʃ|The ship is large.", "162.mp3"],
+        ["ʃ|We went to the shop.", "163.mp3"],
+        ["ʃ|Put on your shoes.", "164.mp3"],
+        ["ʃ|I wish you luck.", "165.mp3"],
+        ["ʒ|I have a clear vision.", "166.mp3"],
+        ["ʒ|It's a pleasure to meet you.", "167.mp3"],
+        ["ʒ|We made a decision.", "168.mp3"],
+        ["ʒ|Turn off the television.", "169.mp3"],
+        ["ʒ|That is an unusual occasion.", "170.mp3"],
+        ["h|Say hello.", "171.mp3"],
+        ["h|I am happy.", "172.mp3"],
+        ["h|We need help.", "173.mp3"],
+        ["h|Come to my house.", "174.mp3"],
+        ["h|He stood behind me.", "175.mp3"],
+        ["tʃ|Sit on the chair.", "176.mp3"],
+        ["tʃ|I like cheese.", "177.mp3"],
+        ["tʃ|Check your answer.", "178.mp3"],
+        ["tʃ|The teacher is here.", "179.mp3"],
+        ["tʃ|Let's watch a film.", "180.mp3"],
+        ["dʒ|I have a new job.", "181.mp3"],
+        ["dʒ|Drink some juice.", "182.mp3"],
+        ["dʒ|We met in June.", "183.mp3"],
+        ["dʒ|Don't jump here.", "184.mp3"],
+        ["dʒ|Put on your jacket.", "185.mp3"],
+        ["m|The man is friendly.", "186.mp3"],
+        ["m|Good morning.", "187.mp3"],
+        ["m|My mother is home.", "188.mp3"],
+        ["m|I love summer.", "189.mp3"],
+        ["m|Come to my room.", "190.mp3"],
+        ["n|Say no politely.", "191.mp3"],
+        ["n|What is your name?", "192.mp3"],
+        ["n|We have nine apples.", "193.mp3"],
+        ["n|See you at night.", "194.mp3"],
+        ["n|There are ten students.", "195.mp3"],
+        ["ŋ|Let's sing a song.", "196.mp3"],
+        ["ŋ|It's a long day.", "197.mp3"],
+        ["ŋ|I bought a ring.", "198.mp3"],
+        ["ŋ|Please bring your book.", "199.mp3"],
+        ["ŋ|We are walking home.", "200.mp3"],
+        ["l|Turn on the light.", "201.mp3"],
+        ["l|I like music.", "202.mp3"],
+        ["l|We love learning.", "203.mp3"],
+        ["l|Don't be late.", "204.mp3"],
+        ["l|I feel great.", "205.mp3"],
+        ["r|The bag is red.", "206.mp3"],
+        ["r|Please read this.", "207.mp3"],
+        ["r|Turn right here.", "208.mp3"],
+        ["r|We walked around.", "209.mp3"],
+        ["r|My car is new.", "210.mp3"],
+        ["j|Yes, I agree.", "211.mp3"],
+        ["j|How are you?", "212.mp3"],
+        ["j|Happy New Year.", "213.mp3"],
+        ["j|I like yellow.", "214.mp3"],
+        ["j|This is beautiful.", "215.mp3"],
+        ["w|We are ready.", "216.mp3"],
+        ["w|Drink some water.", "217.mp3"],
+        ["w|Open the window.", "218.mp3"],
+        ["w|I want to learn.", "219.mp3"],
+        ["w|Let's swim today.", "220.mp3"],
+      ]);
+      let pronunciationAudio = null;
+      let pronunciationPlaybackToken = 0;
+
+      function stopPronunciationPlayback() {
+        pronunciationPlaybackToken += 1;
+        if (pronunciationAudio) {
+          const previous = pronunciationAudio;
+          pronunciationAudio = null;
+          previous.pause();
+          previous.removeAttribute("src");
+          previous.load();
+        }
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        $("status").textContent = "";
+      }
+
+      function playPronunciationSentence(ipa, sentence) {
+        stopPronunciationPlayback();
+        const text = plain(sentence);
+        const file = pronunciationSentenceAudioFiles.get(ipa + "|" + text);
+        if (!file) {
+          $("status").textContent = "Câu này chưa có file audio.";
+          return;
+        }
+        const player = new Audio();
+        pronunciationAudio = player;
+        const token = pronunciationPlaybackToken;
+        const isCurrent = () =>
+          token === pronunciationPlaybackToken && pronunciationAudio === player;
+        const fail = () => {
+          if (!isCurrent()) return;
+          pronunciationAudio = null;
+          $("status").textContent =
+            "Không thể phát audio câu này. Vui lòng thử lại.";
+        };
+        player.preload = "auto";
+        player.preservesPitch = true;
+        player.onplaying = () => {
+          if (isCurrent()) $("status").textContent = "🔊 Đang đọc: " + text;
+        };
+        player.onended = () => {
+          if (!isCurrent()) return;
+          pronunciationAudio = null;
+          $("status").textContent = "";
+        };
+        player.onerror = fail;
+        player.src = "./audio/pronunciation/sentences/" + file;
+        $("status").textContent = "Đang tải audio…";
+        player.play().catch(fail);
+      }
+
       function speak(text) {
+        stopPronunciationPlayback();
+        const token = pronunciationPlaybackToken;
         if (!("speechSynthesis" in window)) {
           $("status").textContent =
             "Trình duyệt không hỗ trợ chức năng đọc văn bản.";
           return;
         }
-        speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = $("accent").value;
-        u.rate = Number($("speed").value);
+        u.lang = "en-US";
         const voices = speechSynthesis.getVoices();
         const exact = voices.find(
           (v) => v.lang.toLowerCase() == u.lang.toLowerCase(),
         );
         if (exact) u.voice = exact;
         u.onstart = () => {
-          $("status").textContent = "🔊 Đang đọc: " + text;
+          if (token === pronunciationPlaybackToken)
+            $("status").textContent = "🔊 Đang đọc: " + text;
         };
         u.onend = () => {
-          $("status").textContent = "";
+          if (token === pronunciationPlaybackToken)
+            $("status").textContent = "";
         };
         u.onerror = () => {
-          $("status").textContent =
-            "Không thể phát âm thanh trên thiết bị này.";
+          if (token === pronunciationPlaybackToken)
+            $("status").textContent =
+              "Không thể phát âm thanh trên thiết bị này.";
         };
         speechSynthesis.speak(u);
       }
@@ -3566,6 +3827,7 @@
         });
       }
       function select(i) {
+        stopPronunciationPlayback();
         current = i;
         const d = data[i];
         renderNav();
@@ -3607,11 +3869,12 @@
           .forEach(
             (b) =>
               (b.onclick = () =>
-                speak(plain(d.sentences[+b.dataset.sentence]))),
+                playPronunciationSentence(
+                  d.ipa,
+                  d.sentences[+b.dataset.sentence],
+                )),
           );
         $("position").textContent = `Âm ${i + 1} / 44`;
-        $("status").textContent = "";
-        if ("speechSynthesis" in window) speechSynthesis.cancel();
       }
       $("samplePlay").onclick = () => speak(data[current].sample);
       $("prev").onclick = () => select((current + 43) % 44);
@@ -3827,7 +4090,7 @@
               aboutButton.setAttribute("aria-current", "location");
             else aboutButton.removeAttribute("aria-current");
           }
-          if ("speechSynthesis" in window) speechSynthesis.cancel();
+          stopPronunciationPlayback();
           if (scrollToAbout) {
             requestAnimationFrame(() =>
               document

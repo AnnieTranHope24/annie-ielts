@@ -17,7 +17,7 @@
       name: "Không đếm được",
       english: "Uncountable",
       symbol: "U",
-      detail: "Không dùng a/an trực tiếp hoặc dạng số nhiều trong nghĩa này",
+      detail: "Không dùng a/an hoặc dạng số nhiều ở đây.",
     },
   };
 
@@ -615,7 +615,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       ? "<div><h3>Chọn cách dùng đúng</h3><p>" +
         esc(current.quiz.prompt) +
         "</p></div>"
-      : "<div><h3>Danh từ này có đếm được không?</h3><p>Xét nghĩa trong câu của từ tiếng Anh được cho, không dựa riêng vào số nhiều hay mạo từ trong tiếng Việt.</p></div>";
+      : "<div><h3>Danh từ này có đếm được không?</h3><p>Xét theo nghĩa trong câu.</p></div>";
 
     const feedback = a.checked
       ? '<div class="feedback ' +
@@ -689,7 +689,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       '<article class="exercise-card">' +
       '<div class="prompt">' +
       '<div class="eyebrow">' +
-      '<span class="flag">VI</span> Câu tiếng Việt ' +
+      '<span class="flag">VI</span>' +
       '<span style="margin-left:auto;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none">' +
       esc(current.group) +
       '</span></div><p class="sentence">' +
@@ -724,7 +724,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       (a.checked
         ? '<div class="translation-editor" id="wl-translation-editor">' +
           '<div class="translation-source">' +
-          '<div class="textarea-label"><span>Câu tiếng Việt</span><span>VI</span></div>' +
+          '<div class="textarea-label"><span>VI</span></div>' +
           '<div class="translation-source-card">' +
           '<p class="translation-sentence" id="wl-source-sentence">' +
           rich(current.vi) +
@@ -733,7 +733,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
           "</div></div>" +
           '<div class="translation-entry">' +
           '<label class="textarea-label" for="wl-translation">' +
-          "<span>Bản dịch của bạn</span><span>EN</span>" +
+          "<span>EN</span>" +
           "</label>" +
           '<textarea id="wl-translation" aria-describedby="wl-source-sentence" placeholder="Write your English sentence here…" ' +
           (a.revealed ? "readonly" : "") +

@@ -1737,6 +1737,142 @@
           --slide-width: 85%;
         }
       }
+
+      /* Pronunciation Lab: practice modes and suffix lessons */
+      #page-pronunciation .pronunciation-modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      #page-pronunciation .pronunciation-modes .pill.active {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: white;
+      }
+      #page-pronunciation [hidden] {
+        display: none !important;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) {
+        margin: 24px 0 50px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-intro {
+        margin: 0 0 16px;
+        color: var(--muted);
+        line-height: 1.65;
+        font-size: 15px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-groups {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group {
+        appearance: none;
+        display: block;
+        background: white;
+        border: 1.5px solid var(--line);
+        border-radius: 15px;
+        padding: 19px;
+        text-align: left;
+        font: inherit;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group:hover,
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group.active {
+        border-color: var(--teal);
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group.active {
+        background: var(--mint);
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+        .ed-group:focus-visible {
+        outline: 2px solid var(--teal);
+        outline-offset: 2px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group .symbol {
+        font-size: 34px;
+        color: var(--teal);
+        margin-bottom: 7px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group strong {
+        display: block;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group small {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+        margin-top: 6px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-practice {
+        margin-top: 22px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-detail h2 {
+        font-size: 24px;
+        color: var(--navy);
+        margin: 0 0 6px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-detail p {
+        margin: 0;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-practice-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 28px;
+        margin-top: 24px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+        .ed-practice-grid
+        h3 {
+        margin: 0 0 13px;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+        .ed-practice-grid
+        .word
+        strong
+        b {
+        color: var(--teal);
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+        .ed-practice-grid
+        .iconplay {
+        flex-shrink: 0;
+      }
+      :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+        .ed-practice-grid
+        .sentence
+        p {
+        min-width: 0;
+      }
+      @media (max-width: 850px) {
+        :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+          .ed-practice-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+      }
+      @media (max-width: 600px) {
+        :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-groups {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        :is(#pronunciation-ed-panel, #pronunciation-ses-panel) .ed-group {
+          padding: 13px 15px;
+        }
+        :is(#pronunciation-ed-panel, #pronunciation-ses-panel)
+          .ed-group
+          .symbol {
+          font-size: 28px;
+          margin-bottom: 4px;
+        }
+      }
     </style>
     <link rel="stylesheet" href="./writing-lab/styles.css?v=3" />
     <link rel="stylesheet" href="./speaking-lab/styles.css?v=1" />
@@ -2161,75 +2297,235 @@
     <section id="page-pronunciation" class="site-page" hidden>
       <main class="wrap">
         <section class="hero">
-          <div class="section-label">IPA · BẢNG 44 ÂM TIẾNG ANH</div>
           <h1>Phòng luyện phát âm</h1>
         </section>
-        <div class="toolbar">
-          <button class="pill active" data-filter="all">Tất cả (44)</button
-          ><button class="pill" data-filter="vowels">Nguyên âm đơn (12)</button
-          ><button class="pill" data-filter="dip">Nguyên âm đôi (8)</button
-          ><button class="pill" data-filter="consonants">Phụ âm (24)</button>
-        </div>
-        <nav class="vowels" id="vowels" aria-label="Chọn âm IPA"></nav>
-        <div class="main">
-          <article class="panel">
-            <div class="section-label" id="type"></div>
-            <div class="detail-head">
-              <div class="big-ipa" id="big"></div>
-              <div>
-                <h2 id="title"></h2>
-                <p id="hint"></p>
-              </div>
-            </div>
-            <section>
-              <div class="section-label">01 · Nghe từ mẫu</div>
-              <p class="sub"></p>
-              <div class="example">
+        <nav class="pronunciation-modes" aria-label="Nội dung luyện phát âm">
+          <button
+            type="button"
+            class="pill active"
+            data-pronunciation-mode="ipa"
+            aria-controls="pronunciation-ipa-panel"
+            aria-pressed="true"
+          >
+            44 âm IPA
+          </button>
+          <button
+            type="button"
+            class="pill"
+            data-pronunciation-mode="ed"
+            aria-controls="pronunciation-ed-panel"
+            aria-pressed="false"
+          >
+            Đuôi -ed
+          </button>
+          <button
+            type="button"
+            class="pill"
+            data-pronunciation-mode="ses"
+            aria-controls="pronunciation-ses-panel"
+            aria-pressed="false"
+          >
+            Đuôi -s/-es
+          </button>
+        </nav>
+        <div id="pronunciation-ipa-panel">
+          <div class="toolbar">
+            <button class="pill active" data-filter="all">Tất cả (44)</button
+            ><button class="pill" data-filter="vowels">
+              Nguyên âm đơn (12)</button
+            ><button class="pill" data-filter="dip">Nguyên âm đôi (8)</button
+            ><button class="pill" data-filter="consonants">Phụ âm (24)</button>
+          </div>
+          <nav class="vowels" id="vowels" aria-label="Chọn âm IPA"></nav>
+          <div class="main">
+            <article class="panel">
+              <div class="section-label" id="type"></div>
+              <div class="detail-head">
+                <div class="big-ipa" id="big"></div>
                 <div>
-                  <strong id="sample"></strong
-                  ><span class="ipa" id="sampleIpa"></span>
+                  <h2 id="title"></h2>
+                  <p id="hint"></p>
                 </div>
-                <button class="play" id="samplePlay">▶ Nghe mẫu</button>
               </div>
-            </section>
-            <hr class="divider" />
-            <section>
-              <div class="section-label">02 · Luyện từ vựng</div>
-              <p class="sub"></p>
-              <div class="words" id="words"></div>
-            </section>
-            <hr class="divider" />
-            <section>
-              <div class="section-label">03 · Luyện đọc câu</div>
-              <p class="sub"></p>
-              <div class="sentences" id="sentences"></div>
-            </section>
-            <div class="controls">
-              <button class="secondary" id="prev">← Âm trước</button
-              ><span class="count" id="position"></span
-              ><button class="secondary" id="next">Âm tiếp →</button>
-            </div>
-            <div class="status" id="status" role="status"></div>
-          </article>
-          <aside class="panel side">
-            <div class="section-label">Hướng dẫn luyện tập</div>
-            <h3>Nghe → Nhắc lại → Luyện nói</h3>
-            <ol>
-              <li>Chọn nhóm âm và âm IPA bạn muốn luyện.</li>
-              <li>Nghe từ mẫu và lặp lại.</li>
-              <li>Nghe từng từ, chú ý giữ đúng khẩu hình và độ dài.</li>
-              <li>Đọc câu chậm, sau đó tăng tốc độ tự nhiên.</li>
-            </ol>
-            <div class="note">
-              <strong>Ghi nhớ</strong>
-              <p style="margin: 7px 0 0">
-                Ký hiệu <b>/ː/</b> thường chỉ nguyên âm dài. Âm
-                <b>/ə/</b> (schwa) thường xuất hiện ở âm tiết không mang trọng
-                âm.
-              </p>
-            </div>
-          </aside>
+              <section>
+                <div class="section-label">01 · Nghe từ mẫu</div>
+                <p class="sub"></p>
+                <div class="example">
+                  <div>
+                    <strong id="sample"></strong
+                    ><span class="ipa" id="sampleIpa"></span>
+                  </div>
+                  <button class="play" id="samplePlay">▶ Nghe mẫu</button>
+                </div>
+              </section>
+              <hr class="divider" />
+              <section>
+                <div class="section-label">02 · Luyện từ vựng</div>
+                <p class="sub"></p>
+                <div class="words" id="words"></div>
+              </section>
+              <hr class="divider" />
+              <section>
+                <div class="section-label">03 · Luyện đọc câu</div>
+                <p class="sub"></p>
+                <div class="sentences" id="sentences"></div>
+              </section>
+              <div class="controls">
+                <button class="secondary" id="prev">← Âm trước</button
+                ><span class="count" id="position"></span
+                ><button class="secondary" id="next">Âm tiếp →</button>
+              </div>
+              <div class="status" id="status" role="status"></div>
+            </article>
+            <aside class="panel side">
+              <div class="section-label">Hướng dẫn luyện tập</div>
+              <h3>Nghe → Nhắc lại → Luyện nói</h3>
+              <ol>
+                <li>Chọn nhóm âm và âm IPA bạn muốn luyện.</li>
+                <li>Nghe từ mẫu và lặp lại.</li>
+                <li>Nghe từng từ, chú ý giữ đúng khẩu hình và độ dài.</li>
+                <li>Đọc câu chậm, sau đó tăng tốc độ tự nhiên.</li>
+              </ol>
+              <div class="note">
+                <strong>Ghi nhớ</strong>
+                <p style="margin: 7px 0 0">
+                  Ký hiệu <b>/ː/</b> thường chỉ nguyên âm dài. Âm
+                  <b>/ə/</b> (schwa) thường xuất hiện ở âm tiết không mang trọng
+                  âm.
+                </p>
+              </div>
+            </aside>
+          </div>
         </div>
+        <section
+          id="pronunciation-ed-panel"
+          aria-label="Luyện phát âm đuôi -ed"
+          hidden
+        >
+          <p class="ed-intro">
+            Cách đọc -ed phụ thuộc vào <strong>âm cuối của động từ gốc</strong>,
+            không phải chữ cái cuối. Chỉ /ɪd/ tạo thêm một âm tiết.
+          </p>
+          <div
+            class="ed-groups"
+            role="group"
+            aria-label="Ba cách phát âm đuôi -ed"
+          >
+            <button
+              type="button"
+              class="ed-group active"
+              data-ed-group="0"
+              aria-pressed="true"
+            >
+              <span class="symbol">/t/</span>
+              <strong>Sau âm vô thanh, trừ /t/</strong>
+              <small>/p/, /k/, /f/, /s/, /ʃ/, /tʃ/, /θ/</small>
+            </button>
+            <button
+              type="button"
+              class="ed-group"
+              data-ed-group="1"
+              aria-pressed="false"
+            >
+              <span class="symbol">/d/</span>
+              <strong>Sau âm hữu thanh, trừ /d/</strong>
+              <small>Nguyên âm và các phụ âm hữu thanh khác.</small>
+            </button>
+            <button
+              type="button"
+              class="ed-group"
+              data-ed-group="2"
+              aria-pressed="false"
+            >
+              <span class="symbol">/ɪd/</span>
+              <strong>Sau /t/ hoặc /d/</strong>
+              <small>Đọc thêm một âm tiết.</small>
+            </button>
+          </div>
+          <article class="panel ed-practice" aria-labelledby="ed-title">
+            <div class="ed-detail">
+              <h2 id="ed-title">Luyện âm /t/</h2>
+              <p id="ed-hint"></p>
+            </div>
+            <div class="ed-practice-grid">
+              <section aria-labelledby="ed-words-title">
+                <h3 id="ed-words-title">Từ mẫu</h3>
+                <div class="words" id="ed-words"></div>
+              </section>
+              <section aria-labelledby="ed-sentences-title">
+                <h3 id="ed-sentences-title">Luyện đọc câu</h3>
+                <div class="sentences" id="ed-sentences"></div>
+              </section>
+            </div>
+            <div class="status" id="ed-status" role="status"></div>
+          </article>
+        </section>
+        <section
+          id="pronunciation-ses-panel"
+          aria-label="Luyện phát âm đuôi -s/-es"
+          hidden
+        >
+          <p class="ed-intro">
+            Với danh từ số nhiều và động từ ngôi thứ ba số ít, cách đọc -s/-es
+            phụ thuộc vào <strong>âm cuối của từ gốc</strong>, không phải chữ
+            cái cuối. Chỉ /ɪz/ tạo thêm một âm tiết.
+          </p>
+          <div
+            class="ed-groups"
+            role="group"
+            aria-label="Ba cách phát âm đuôi -s/-es"
+          >
+            <button
+              type="button"
+              class="ed-group active"
+              data-ses-group="0"
+              aria-pressed="true"
+            >
+              <span class="symbol">/s/</span>
+              <strong>Sau âm vô thanh không phải âm xuýt</strong>
+              <small>/p/, /t/, /k/, /f/, /θ/</small>
+            </button>
+            <button
+              type="button"
+              class="ed-group"
+              data-ses-group="1"
+              aria-pressed="false"
+            >
+              <span class="symbol">/z/</span>
+              <strong
+                >Sau nguyên âm hoặc âm hữu thanh không phải âm xuýt</strong
+              >
+              <small>Trừ /z/, /ʒ/, /dʒ/.</small>
+            </button>
+            <button
+              type="button"
+              class="ed-group"
+              data-ses-group="2"
+              aria-pressed="false"
+            >
+              <span class="symbol">/ɪz/</span>
+              <strong>Sau các âm xuýt</strong>
+              <small>/s/, /z/, /ʃ/, /ʒ/, /tʃ/, /dʒ/</small>
+            </button>
+          </div>
+          <article class="panel ed-practice" aria-labelledby="ses-title">
+            <div class="ed-detail">
+              <h2 id="ses-title">Luyện âm /s/</h2>
+              <p id="ses-hint"></p>
+            </div>
+            <div class="ed-practice-grid">
+              <section aria-labelledby="ses-words-title">
+                <h3 id="ses-words-title">Từ mẫu</h3>
+                <div class="words" id="ses-words"></div>
+              </section>
+              <section aria-labelledby="ses-sentences-title">
+                <h3 id="ses-sentences-title">Luyện đọc câu</h3>
+                <div class="sentences" id="ses-sentences"></div>
+              </section>
+            </div>
+            <div class="status" id="ses-status" role="status"></div>
+          </article>
+        </section>
       </main>
     </section>
     <section id="page-courses" class="site-page" hidden>
@@ -3727,6 +4023,15 @@
       ]);
       let pronunciationAudio = null;
       let pronunciationPlaybackToken = 0;
+      let pronunciationMode = "ipa";
+
+      function pronunciationStatus() {
+        return $(
+          { ipa: "status", ed: "ed-status", ses: "ses-status" }[
+            pronunciationMode
+          ],
+        );
+      }
 
       function stopPronunciationPlayback() {
         pronunciationPlaybackToken += 1;
@@ -3739,14 +4044,23 @@
         }
         if ("speechSynthesis" in window) speechSynthesis.cancel();
         $("status").textContent = "";
+        $("ed-status").textContent = "";
+        $("ses-status").textContent = "";
       }
 
       function playPronunciationSentence(ipa, sentence) {
-        stopPronunciationPlayback();
         const text = plain(sentence);
         const file = pronunciationSentenceAudioFiles.get(ipa + "|" + text);
-        if (!file) {
-          $("status").textContent = "Câu này chưa có file audio.";
+        playPronunciationRecording(
+          file ? "./audio/pronunciation/sentences/" + file : null,
+          text,
+        );
+      }
+
+      function playPronunciationRecording(src, text) {
+        stopPronunciationPlayback();
+        if (!src) {
+          pronunciationStatus().textContent = "Câu này chưa có file audio.";
           return;
         }
         const player = new Audio();
@@ -3757,22 +4071,23 @@
         const fail = () => {
           if (!isCurrent()) return;
           pronunciationAudio = null;
-          $("status").textContent =
+          pronunciationStatus().textContent =
             "Không thể phát audio câu này. Vui lòng thử lại.";
         };
         player.preload = "auto";
         player.preservesPitch = true;
         player.onplaying = () => {
-          if (isCurrent()) $("status").textContent = "🔊 Đang đọc: " + text;
+          if (isCurrent())
+            pronunciationStatus().textContent = "🔊 Đang đọc: " + text;
         };
         player.onended = () => {
           if (!isCurrent()) return;
           pronunciationAudio = null;
-          $("status").textContent = "";
+          pronunciationStatus().textContent = "";
         };
         player.onerror = fail;
-        player.src = "./audio/pronunciation/sentences/" + file;
-        $("status").textContent = "Đang tải audio…";
+        player.src = src;
+        pronunciationStatus().textContent = "Đang tải audio…";
         player.play().catch(fail);
       }
 
@@ -3780,7 +4095,7 @@
         stopPronunciationPlayback();
         const token = pronunciationPlaybackToken;
         if (!("speechSynthesis" in window)) {
-          $("status").textContent =
+          pronunciationStatus().textContent =
             "Trình duyệt không hỗ trợ chức năng đọc văn bản.";
           return;
         }
@@ -3793,15 +4108,15 @@
         if (exact) u.voice = exact;
         u.onstart = () => {
           if (token === pronunciationPlaybackToken)
-            $("status").textContent = "🔊 Đang đọc: " + text;
+            pronunciationStatus().textContent = "🔊 Đang đọc: " + text;
         };
         u.onend = () => {
           if (token === pronunciationPlaybackToken)
-            $("status").textContent = "";
+            pronunciationStatus().textContent = "";
         };
         u.onerror = () => {
           if (token === pronunciationPlaybackToken)
-            $("status").textContent =
+            pronunciationStatus().textContent =
               "Không thể phát âm thanh trên thiết bị này.";
         };
         speechSynthesis.speak(u);
@@ -3891,6 +4206,278 @@
             select(current);
           }),
       );
+      // Three -ed endings. Written explanations and pronunciation samples.
+      const edGroups = [
+        {
+          sound: "t",
+          filePrefix: "t",
+          hint: "Kết thúc bằng âm /t/ nhẹ, không rung dây thanh và không chèn thêm nguyên âm.",
+          words: [
+            ["worked", "/wɝkt/"],
+            ["helped", "/hɛlpt/"],
+            ["laughed", "/læft/"],
+            ["missed", "/mɪst/"],
+            ["washed", "/wɑʃt/"],
+            ["watched", "/wɑtʃt/"],
+            ["finished", "/ˈfɪnɪʃt/"],
+            ["stopped", "/stɑpt/"],
+          ],
+          sentences: [
+            "I **worked** late last night.",
+            "She **helped** me with my homework.",
+            "We **watched** a movie yesterday.",
+            "He **washed** the dishes.",
+            "They **laughed** at the joke.",
+          ],
+        },
+        {
+          sound: "d",
+          filePrefix: "d",
+          hint: "Kết thúc bằng âm /d/ hữu thanh. Không thêm /ɪ/ hoặc một âm tiết mới.",
+          words: [
+            ["played", "/pleɪd/"],
+            ["cleaned", "/kliːnd/"],
+            ["called", "/kɔld/"],
+            ["lived", "/lɪvd/"],
+            ["loved", "/lʌvd/"],
+            ["opened", "/ˈoʊpənd/"],
+            ["used", "/juːzd/"],
+            ["changed", "/tʃeɪndʒd/"],
+          ],
+          sentences: [
+            "We **played** soccer after school.",
+            "She **cleaned** her room.",
+            "He **called** me yesterday.",
+            "They **opened** the door.",
+            "I **loved** the story.",
+          ],
+        },
+        {
+          sound: "ɪd",
+          filePrefix: "id",
+          hint: "Thêm một âm tiết /ɪd/ sau âm /t/ hoặc /d/ của động từ gốc.",
+          words: [
+            ["wanted", "/ˈwɑntɪd/"],
+            ["needed", "/ˈniːdɪd/"],
+            ["started", "/ˈstɑrtɪd/"],
+            ["waited", "/ˈweɪtɪd/"],
+            ["invited", "/ɪnˈvaɪtɪd/"],
+            ["decided", "/dɪˈsaɪdɪd/"],
+            ["ended", "/ˈɛndɪd/"],
+            ["added", "/ˈædɪd/"],
+          ],
+          sentences: [
+            "I **wanted** a glass of water.",
+            "She **needed** more time.",
+            "We **started** the lesson early.",
+            "He **waited** for the bus.",
+            "They **decided** to stay home.",
+          ],
+        },
+      ];
+      let currentEdGroup = 0;
+      function selectEdGroup(index) {
+        stopPronunciationPlayback();
+        currentEdGroup = index;
+        const group = edGroups[index];
+        $("ed-title").textContent = "Luyện âm /" + group.sound + "/";
+        $("ed-hint").textContent = group.hint;
+        document.querySelectorAll("[data-ed-group]").forEach((button) => {
+          const active = Number(button.dataset.edGroup) === index;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        $("ed-words").innerHTML = group.words
+          .map(
+            ([word, ipa], j) =>
+              `<div class="word"><div><strong>${esc(word.slice(0, -2))}<b>ed</b></strong><span class="trans">${esc(ipa)}</span></div><button type="button" class="iconplay" data-ed-word="${j}" aria-label="Nghe từ ${esc(word)}">▶</button></div>`,
+          )
+          .join("");
+        $("ed-sentences").innerHTML = group.sentences
+          .map(
+            (sentence, j) =>
+              `<div class="sentence"><p>${sentenceHTML(sentence)}</p><button type="button" class="iconplay" data-ed-sentence="${j}" aria-label="Nghe câu ${j + 1}">▶</button></div>`,
+          )
+          .join("");
+        $("ed-words")
+          .querySelectorAll("[data-ed-word]")
+          .forEach(
+            (button) =>
+              (button.onclick = () =>
+                speak(group.words[Number(button.dataset.edWord)][0])),
+          );
+        $("ed-sentences")
+          .querySelectorAll("[data-ed-sentence]")
+          .forEach((button) => {
+            button.onclick = () => {
+              const j = Number(button.dataset.edSentence);
+              const file =
+                group.filePrefix +
+                "-" +
+                String(j + 1).padStart(2, "0") +
+                ".mp3";
+              playPronunciationRecording(
+                "./audio/pronunciation/ed/" + file,
+                plain(group.sentences[j]),
+              );
+            };
+          });
+      }
+
+      // -s/-es: plural nouns and third-person singular verbs.
+      const sesGroups = [
+        {
+          sound: "s",
+          filePrefix: "s",
+          hint: "Kết thúc bằng /s/ vô thanh. Không thêm nguyên âm hoặc âm tiết mới.",
+          words: [
+            ["cups", "/kʌps/", "s"],
+            ["cats", "/kæts/", "s"],
+            ["books", "/bʊks/", "s"],
+            ["maps", "/mæps/", "s"],
+            ["hats", "/hæts/", "s"],
+            ["likes", "/laɪks/", "s"],
+            ["laughs", "/læfs/", "s"],
+            ["months", "/mʌnθs/", "s"],
+          ],
+          sentences: [
+            "I have two **cups**.",
+            "The **cats** are sleeping.",
+            "I bought two **books**.",
+            "He **laughs** at the joke.",
+            "She **likes** tea.",
+          ],
+        },
+        {
+          sound: "z",
+          filePrefix: "z",
+          hint: "Kết thúc bằng /z/ hữu thanh, dây thanh rung. Không thêm một âm tiết mới.",
+          words: [
+            ["dogs", "/dɔɡz/", "s"],
+            ["pens", "/pɛnz/", "s"],
+            ["plays", "/pleɪz/", "s"],
+            ["drives", "/draɪvz/", "s"],
+            ["trees", "/triːz/", "s"],
+            ["rooms", "/rumz/", "s"],
+            ["calls", "/kɔlz/", "s"],
+            ["bags", "/bæɡz/", "s"],
+          ],
+          sentences: [
+            "The **dogs** are playing.",
+            "I have three **pens**.",
+            "She **plays** the piano.",
+            "He **drives** to work.",
+            "We planted two **trees**.",
+          ],
+        },
+        {
+          sound: "ɪz",
+          filePrefix: "iz",
+          hint: "Thêm một âm tiết /ɪz/ sau các âm xuýt như /s/ và /ʃ/ để tránh dính hai âm tương tự.",
+          words: [
+            ["buses", "/ˈbʌsɪz/", "es"],
+            ["washes", "/ˈwɑʃɪz/", "es"],
+            ["watches", "/ˈwɑtʃɪz/", "es"],
+            ["boxes", "/ˈbɑksɪz/", "es"],
+            ["changes", "/ˈtʃeɪndʒɪz/", "s"],
+            ["roses", "/ˈroʊzɪz/", "s"],
+            ["massages", "/məˈsɑʒɪz/", "s"],
+            ["judges", "/ˈdʒʌdʒɪz/", "s"],
+          ],
+          sentences: [
+            "The **buses** are late.",
+            "She **washes** her hands.",
+            "He **watches** the news.",
+            "Put it in one of the **boxes**.",
+            "She **changes** her mind.",
+          ],
+        },
+      ];
+      let currentSesGroup = 0;
+      function selectSesGroup(index) {
+        stopPronunciationPlayback();
+        currentSesGroup = index;
+        const group = sesGroups[index];
+        $("ses-title").textContent = "Luyện âm /" + group.sound + "/";
+        $("ses-hint").textContent = group.hint;
+        document.querySelectorAll("[data-ses-group]").forEach((button) => {
+          const active = Number(button.dataset.sesGroup) === index;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        $("ses-words").innerHTML = group.words
+          .map(
+            ([word, ipa, suffix], j) =>
+              `<div class="word"><div><strong>${esc(word.slice(0, -suffix.length))}<b>${esc(suffix)}</b></strong><span class="trans">${esc(ipa)}</span></div><button type="button" class="iconplay" data-ses-word="${j}" aria-label="Nghe từ ${esc(word)}">▶</button></div>`,
+          )
+          .join("");
+        $("ses-sentences").innerHTML = group.sentences
+          .map(
+            (sentence, j) =>
+              `<div class="sentence"><p>${sentenceHTML(sentence)}</p><button type="button" class="iconplay" data-ses-sentence="${j}" aria-label="Nghe câu ${j + 1}">▶</button></div>`,
+          )
+          .join("");
+        $("ses-words")
+          .querySelectorAll("[data-ses-word]")
+          .forEach(
+            (button) =>
+              (button.onclick = () =>
+                speak(group.words[Number(button.dataset.sesWord)][0])),
+          );
+        $("ses-sentences")
+          .querySelectorAll("[data-ses-sentence]")
+          .forEach((button) => {
+            button.onclick = () => {
+              const j = Number(button.dataset.sesSentence);
+              const file =
+                group.filePrefix +
+                "-" +
+                String(j + 1).padStart(2, "0") +
+                ".mp3";
+              playPronunciationRecording(
+                "./audio/pronunciation/s-es/" + file,
+                plain(group.sentences[j]),
+              );
+            };
+          });
+      }
+
+      function setPronunciationMode(mode) {
+        stopPronunciationPlayback();
+        pronunciationMode = mode;
+        $("pronunciation-ipa-panel").hidden = mode !== "ipa";
+        $("pronunciation-ed-panel").hidden = mode !== "ed";
+        $("pronunciation-ses-panel").hidden = mode !== "ses";
+        document
+          .querySelectorAll("[data-pronunciation-mode]")
+          .forEach((button) => {
+            const active = button.dataset.pronunciationMode === mode;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+          });
+        if (mode === "ed") selectEdGroup(currentEdGroup);
+        if (mode === "ses") selectSesGroup(currentSesGroup);
+      }
+
+      document
+        .querySelectorAll("[data-pronunciation-mode]")
+        .forEach((button) => {
+          button.addEventListener("click", () =>
+            setPronunciationMode(button.dataset.pronunciationMode),
+          );
+        });
+      document.querySelectorAll("[data-ed-group]").forEach((button) => {
+        button.addEventListener("click", () =>
+          selectEdGroup(Number(button.dataset.edGroup)),
+        );
+      });
+
+      document.querySelectorAll("[data-ses-group]").forEach((button) => {
+        button.addEventListener("click", () =>
+          selectSesGroup(Number(button.dataset.sesGroup)),
+        );
+      });
+
       select(0);
     </script>
 

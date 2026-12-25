@@ -770,3 +770,87 @@
 
   syncQuestionControls();
 })();
+
+(function () {
+  const transcript = document.getElementById("speaking-transcript");
+  const playback = document.getElementById("speaking-playback");
+  const start = document.getElementById("speaking-start");
+  const clear = document.getElementById("speaking-clear");
+
+  if (!transcript || !playback || !start || !clear) return;
+  if (document.getElementById("speaking-ai")) return;
+
+  const aiButton = document.createElement("button");
+
+  aiButton.id = "speaking-ai";
+  aiButton.type = "button";
+  aiButton.className = "primary-cta";
+  aiButton.textContent = "Sửa bài nói bằng AI ↗";
+  aiButton.style.display = "none";
+
+  clear.after(aiButton);
+
+  function getTranscript() {
+    const text = transcript.textContent.trim();
+
+    if (!text || text.startsWith("Nội dung bạn nói sẽ xuất hiện tại đây")) {
+      return "";
+    }
+
+    return text;
+  }
+
+  function updateAIButton() {
+    const hasRecording = !playback.hidden;
+    const hasTranscript = Boolean(getTranscript());
+    const isRecording = start.disabled;
+
+    aiButton.style.display =
+      hasRecording && hasTranscript && !isRecording ? "inline-flex" : "none";
+  }
+
+  aiButton.addEventListener("click", () => {
+    const text = getTranscript();
+
+    if (!text || start.disabled || playback.hidden) return;
+
+    const prompt = `Sửa bài nói IELTS Speaking sau thành câu trả lời ở mức Band 9.0.
+
+Yêu cầu:
+- Sử dụng ngôn ngữ tự nhiên, phù hợp với IELTS Speaking.
+- Sửa lỗi ngữ pháp và cách dùng từ.
+- Giữ nguyên ý chính của người nói.
+- Tránh sử dụng từ vựng quá cầu kỳ hoặc mang tính văn viết.
+- Chỉ trả lại câu trả lời mẫu đã chỉnh sửa.
+
+Bài nói gốc:
+${text}`;
+
+    const url = "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
+
+    // Copy prompt as a backup.
+    navigator.clipboard?.writeText(prompt).catch(() => {});
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  const observer = new MutationObserver(updateAIButton);
+
+  observer.observe(transcript, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+
+  observer.observe(playback, {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+
+  observer.observe(start, {
+    attributes: true,
+    attributeFilter: ["disabled"],
+  });
+
+  updateAIButton();
+})();

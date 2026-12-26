@@ -8,7 +8,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Children** need parental support.",
     meaning: "Nhóm đối tượng nói chung",
     article: "Ø",
-    note: "Child là danh từ đếm được. Children là dạng số nhiều bất quy tắc; khi nói về trẻ em nói chung, không cần mạo từ.",
+    nounForm: "children",
+    grammarAlternatives: [{ article: "A/AN", nounForm: "child" }],
+    note: "Children là dạng số nhiều bất quy tắc của child. Khi nói về trẻ em nói chung, children không cần mạo từ; a child cũng có thể diễn đạt ý khái quát.",
   },
   {
     id: 2,
@@ -19,6 +21,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Governments** should invest in education.",
     meaning: "Các chính phủ nói chung",
     article: "Ø",
+    nounForm: "governments",
     note: "",
   },
   {
@@ -30,6 +33,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Technology** improves productivity.",
     meaning: "Công nghệ nói chung",
     article: "Ø",
+    nounForm: "technology",
     note: "",
   },
   {
@@ -41,6 +45,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Education** is essential.",
     meaning: "Giáo dục nói chung",
     article: "Ø",
+    nounForm: "education",
     note: "",
   },
   {
@@ -52,6 +57,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Private vehicles** cause pollution.",
     meaning: "Phương tiện nói chung, dùng số nhiều",
     article: "Ø",
+    nounForm: "vehicles",
+    grammarAlternatives: [{ article: "A/AN", nounForm: "vehicle" }],
     note: "",
     head: "vehicle",
   },
@@ -64,6 +71,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students need accurate **information**.",
     meaning: "Thông tin nói chung",
     article: "Ø",
+    nounForm: "information",
     note: "",
   },
   {
@@ -75,6 +83,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education helps people acquire **knowledge**.",
     meaning: "Kiến thức nói chung",
     article: "Ø",
+    nounForm: "knowledge",
     note: "",
   },
   {
@@ -86,6 +95,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Teachers should offer useful **advice**.",
     meaning: "Lời khuyên nói chung",
     article: "Ø",
+    nounForm: "advice",
     note: "",
   },
   {
@@ -97,6 +107,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Universities should fund **research**.",
     meaning: "Hoạt động nghiên cứu",
     article: "Ø",
+    nounForm: "research",
     note: "",
   },
   {
@@ -108,6 +119,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Researchers need reliable **evidence**.",
     meaning: "Bằng chứng nói chung",
     article: "Ø",
+    nounForm: "evidence",
     note: "",
   },
   {
@@ -119,6 +131,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Schools need modern **equipment**.",
     meaning: "Thiết bị nói chung",
     article: "Ø",
+    nounForm: "equipment",
     note: "",
   },
   {
@@ -130,6 +143,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Classrooms need suitable **furniture**.",
     meaning: "Đồ nội thất nói chung",
     article: "Ø",
+    nounForm: "furniture",
     note: "",
   },
   {
@@ -141,6 +155,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Heavy **traffic** is a common problem in cities.",
     meaning: "Lưu lượng giao thông",
     article: "Ø",
+    nounForm: "traffic",
     note: "",
   },
   {
@@ -152,6 +167,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Industry causes **pollution**.",
     meaning: "Ô nhiễm nói chung",
     article: "Ø",
+    nounForm: "pollution",
     note: "",
   },
   {
@@ -163,6 +179,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Schools need more **funding**.",
     meaning: "Kinh phí nói chung",
     article: "Ø",
+    nounForm: "funding",
     note: "",
   },
   {
@@ -174,7 +191,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students should complete their **homework** on time.",
     meaning: "Bài tập về nhà nói chung",
     article: "Từ sở hữu: their",
-    note: "Homework không đếm được, dù có nhiều bài. Trong câu mẫu, their bổ nghĩa cho homework; không dùng a/an.",
+    nounForm: "homework",
+    note: "Their là từ sở hữu của học sinh, nên không đặt a/an/the trước homework. Giữ nguyên homework.",
   },
   {
     id: 17,
@@ -185,6 +203,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should improve **infrastructure**.",
     meaning: "Cơ sở hạ tầng nói chung",
     article: "Ø",
+    nounForm: "infrastructure",
     note: "",
   },
   {
@@ -196,7 +215,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "She gave me a useful piece of **advice**.",
     meaning: "Advice không đếm được",
     article: "Ø",
-    note: "Advice không đếm được. Trong a useful piece of advice, a đi với piece (đếm được), không đi với advice. Không dùng an advice.",
+    nounForm: "advice",
+    note: "Trong a useful piece of advice, a đi với piece. Giữ nguyên advice và không dùng a/an/the trực tiếp trước advice.",
   },
   {
     id: 19,
@@ -207,7 +227,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "I need an important piece of **information**.",
     meaning: "Information không đếm được",
     article: "Ø",
-    note: "Information không đếm được. Trong an important piece of information, an đi với piece (đếm được), không đi với information. Không dùng an information.",
+    nounForm: "information",
+    note: "Trong an important piece of information, an đi với piece. Giữ nguyên information và không dùng a/an/the trực tiếp trước information.",
   },
   {
     id: 20,
@@ -218,7 +239,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Researchers conducted **a study** on education.",
     meaning: "Một nghiên cứu cụ thể",
     article: "A/AN",
-    note: "Research thường không đếm được; dùng a study để chỉ một nghiên cứu cụ thể.",
+    nounForm: "study",
+    note: "A study chỉ một nghiên cứu cụ thể. Giữ nguyên study.",
   },
   {
     id: 21,
@@ -229,6 +251,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employers value practical **experience**.",
     meaning: "Kinh nghiệm",
     article: "Ø",
+    nounForm: "experience",
     note: "",
   },
   {
@@ -240,6 +263,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Studying abroad can be a valuable **experience**.",
     meaning: "Trải nghiệm",
     article: "A/AN",
+    nounForm: "experience",
     note: "",
   },
   {
@@ -251,6 +275,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Education** helps reduce poverty.",
     meaning: "Giáo dục nói chung",
     article: "Ø",
+    nounForm: "education",
     note: "",
   },
   {
@@ -262,7 +287,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Every child deserves a good **education**.",
     meaning: "Nền giáo dục mà một người nhận được",
     article: "A/AN",
-    note: "Education có thể đếm được ở nghĩa quá trình giáo dục mà một người nhận được: a good education. Khi nói về giáo dục nói chung, dùng education không mạo từ.",
+    nounForm: "education",
+    note: "A good education chỉ nền giáo dục mà một người nhận được. Giữ nguyên education.",
   },
   {
     id: 25,
@@ -273,6 +299,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Poverty can contribute to **crime**.",
     meaning: "Tình trạng phạm tội",
     article: "Ø",
+    nounForm: "crime",
     note: "",
   },
   {
@@ -284,6 +311,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Individuals who commit a **crime** should be held accountable.",
     meaning: "Một hành vi phạm tội",
     article: "A/AN",
+    nounForm: "crime",
     note: "",
   },
   {
@@ -295,6 +323,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Technology has transformed the nature of **work**.",
     meaning: "Công việc",
     article: "Ø",
+    nounForm: "work",
     note: "",
   },
   {
@@ -306,6 +335,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Museums preserve important **works** of art.",
     meaning: "Tác phẩm",
     article: "Ø",
+    nounForm: "works",
     note: "",
   },
   {
@@ -317,6 +347,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Children should spend more **time** outdoors.",
     meaning: "Thời gian",
     article: "Ø",
+    nounForm: "time",
     note: "",
   },
   {
@@ -328,6 +359,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students should review vocabulary several **times**.",
     meaning: "Số lần",
     article: "Ø",
+    nounForm: "times",
     note: "",
   },
   {
@@ -339,6 +371,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Digitalisation reduces the consumption of **paper**.",
     meaning: "Giấy",
     article: "Ø",
+    nounForm: "paper",
     note: "",
   },
   {
@@ -350,6 +383,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Researchers have published several **papers** on climate change.",
     meaning: "Bài báo, bài nghiên cứu",
     article: "Ø",
+    nounForm: "papers",
     note: "",
   },
   {
@@ -361,6 +395,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Technology has changed the way people do **business**.",
     meaning: "Hoạt động kinh doanh",
     article: "Ø",
+    nounForm: "business",
     note: "",
   },
   {
@@ -372,6 +407,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Small **businesses** create employment opportunities.",
     meaning: "Doanh nghiệp",
     article: "Ø",
+    nounForm: "businesses",
     note: "",
   },
   {
@@ -383,6 +419,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Technology** improves productivity.",
     meaning: "Công nghệ nói chung",
     article: "Ø",
+    nounForm: "technology",
     note: "",
   },
   {
@@ -394,6 +431,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "New **technologies** can reduce carbon emissions.",
     meaning: "Một công nghệ cụ thể",
     article: "Ø",
+    nounForm: "technologies",
     note: "",
   },
   {
@@ -405,6 +443,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education contributes to economic **development**.",
     meaning: "Sự phát triển",
     article: "Ø",
+    nounForm: "development",
     note: "",
   },
   {
@@ -416,6 +455,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Recent **developments** in medicine have improved public health.",
     meaning: "Diễn biến mới, dự án phát triển",
     article: "Ø",
+    nounForm: "developments",
     note: "",
   },
   {
@@ -427,6 +467,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "People are often resistant to **change**.",
     meaning: "Sự thay đổi nói chung",
     article: "Ø",
+    nounForm: "change",
     note: "",
   },
   {
@@ -439,6 +480,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Governments should introduce significant **changes** to the education system.",
     meaning: "Một thay đổi cụ thể",
     article: "Ø",
+    nounForm: "changes",
     note: "",
   },
   {
@@ -450,6 +492,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education benefits **society** as a whole.",
     meaning: "Xã hội nói chung",
     article: "Ø",
+    nounForm: "society",
     note: "",
   },
   {
@@ -461,6 +504,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Modern **societies** face environmental challenges.",
     meaning: "Một xã hội cụ thể",
     article: "Ø",
+    nounForm: "societies",
     note: "",
   },
   {
@@ -472,6 +516,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Fear** can prevent people from taking risks.",
     meaning: "Sự sợ hãi",
     article: "Ø",
+    nounForm: "fear",
     note: "",
   },
   {
@@ -483,7 +528,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Many students have a **fear of failure**.",
     meaning: "Một nỗi sợ cụ thể",
     article: "A/AN",
-    note: "A fear of failure chỉ một nỗi sợ cụ thể. Fear không đếm được khi chỉ cảm giác sợ hãi nói chung.",
+    nounForm: "fear",
+    note: "A fear of failure chỉ một nỗi sợ cụ thể. Giữ nguyên fear.",
   },
   {
     id: 45,
@@ -494,6 +540,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education enables people to acquire **knowledge**.",
     meaning: "Kiến thức nói chung",
     article: "Ø",
+    nounForm: "knowledge",
     note: "",
   },
   {
@@ -505,7 +552,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Teachers need a good **knowledge** of their subject.",
     meaning: "Mức độ hiểu biết về một lĩnh vực",
     article: "A/AN",
-    note: "Knowledge thường không đếm được khi chỉ kiến thức nói chung. Tuy nhiên, a good knowledge of / a basic knowledge of là cấu trúc tự nhiên chỉ mức độ hiểu biết về một lĩnh vực. Không dùng knowledges trong nghĩa này.",
+    nounForm: "knowledge",
+    grammarAlternatives: [{ article: "Ø", nounForm: "knowledge" }],
+    note: "A good knowledge of là cách diễn đạt tự nhiên chỉ mức độ hiểu biết; good knowledge of cũng có thể dùng. Giữ nguyên knowledge.",
     quiz: {
       prompt:
         "Khi chỉ mức độ hiểu biết về một lĩnh vực, knowledge có thể đứng trong cấu trúc nào?",
@@ -539,6 +588,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education promotes mutual **understanding**.",
     meaning: "Sự hiểu biết",
     article: "Ø",
+    nounForm: "understanding",
     note: "",
   },
   {
@@ -551,7 +601,9 @@ const ANNIE_WRITING_QUESTIONS = [
       "Students should develop a deep **understanding** of environmental issues.",
     meaning: "Mức độ hiểu biết sâu sắc",
     article: "A/AN",
-    note: "Understanding thường không đếm được khi nói về sự hiểu biết nói chung. Cấu trúc a deep understanding of diễn tả mức độ hiểu biết cụ thể; không cần coi đây là một vật có thể đếm.",
+    nounForm: "understanding",
+    grammarAlternatives: [{ article: "Ø", nounForm: "understanding" }],
+    note: "A deep understanding of diễn tả mức độ hiểu biết cụ thể; deep understanding of cũng có thể dùng. Giữ nguyên understanding.",
     quiz: {
       prompt:
         "Khi chỉ mức độ hiểu biết về một vấn đề, understanding có thể đứng trong cấu trúc nào?",
@@ -585,6 +637,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Graduates may have **difficulty** finding employment.",
     meaning: "Sự khó khăn",
     article: "Ø",
+    nounForm: "difficulty",
     note: "",
   },
   {
@@ -596,6 +649,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Graduates face numerous **difficulties**.",
     meaning: "Một khó khăn cụ thể",
     article: "Ø",
+    nounForm: "difficulties",
     note: "",
   },
   {
@@ -607,6 +661,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Hard work is essential for **success**.",
     meaning: "Sự thành công",
     article: "Ø",
+    nounForm: "success",
     note: "",
   },
   {
@@ -618,6 +673,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The educational reform was a major **success**.",
     meaning: "Một thành công cụ thể",
     article: "A/AN",
+    nounForm: "success",
     note: "",
   },
   {
@@ -629,6 +685,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Failure** is part of the learning process.",
     meaning: "Sự thất bại",
     article: "Ø",
+    nounForm: "failure",
     note: "",
   },
   {
@@ -640,6 +697,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The policy was a complete **failure**.",
     meaning: "Một thất bại cụ thể",
     article: "A/AN",
+    nounForm: "failure",
     note: "",
   },
   {
@@ -651,6 +709,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students are under considerable academic **pressure**.",
     meaning: "Áp lực nói chung",
     article: "Ø",
+    nounForm: "pressure",
     note: "",
   },
   {
@@ -662,6 +721,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Parents face various financial **pressures**.",
     meaning: "Một áp lực cụ thể",
     article: "Ø",
+    nounForm: "pressures",
     note: "",
   },
   {
@@ -673,6 +733,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Excessive **stress** can affect mental health.",
     meaning: "Sự căng thẳng",
     article: "Ø",
+    nounForm: "stress",
     note: "",
   },
   {
@@ -684,7 +745,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employees face the daily **stresses** of working life.",
     meaning: "Một tác nhân hoặc áp lực gây căng thẳng",
     article: "THE",
-    note: "Stresses chỉ các tác nhân hoặc áp lực riêng biệt trong công việc. Stress chỉ tình trạng căng thẳng nói chung khi không đếm được.",
+    nounForm: "stresses",
+    grammarAlternatives: [{ article: "Ø", nounForm: "stresses" }],
+    note: "The daily stresses of working life chỉ các áp lực thường ngày trong công việc. Daily stresses không có the cũng có thể diễn đạt ý này.",
   },
   {
     id: 59,
@@ -695,6 +758,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Climate change has caused widespread **concern**.",
     meaning: "Sự lo ngại",
     article: "Ø",
+    nounForm: "concern",
     note: "",
   },
   {
@@ -706,6 +770,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Air pollution is a major public health **concern**.",
     meaning: "Một mối lo ngại cụ thể",
     article: "A/AN",
+    nounForm: "concern",
     note: "",
   },
   {
@@ -717,6 +782,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Some students show little **interest** in science.",
     meaning: "Sự quan tâm, hứng thú",
     article: "Ø",
+    nounForm: "interest",
     note: "",
   },
   {
@@ -728,6 +794,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Children have different **interests**.",
     meaning: "Một sở thích, mối quan tâm",
     article: "Ø",
+    nounForm: "interests",
     note: "",
   },
   {
@@ -739,6 +806,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education promotes equality of **opportunity**.",
     meaning: "Điều kiện, cơ hội thuận lợi nói chung",
     article: "Ø",
+    nounForm: "opportunity",
     note: "",
   },
   {
@@ -750,6 +818,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Higher education provides numerous career **opportunities**.",
     meaning: "Một cơ hội cụ thể",
     article: "Ø",
+    nounForm: "opportunities",
     note: "",
   },
   {
@@ -761,6 +830,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Everyone should enjoy **freedom** of expression.",
     meaning: "Sự tự do",
     article: "Ø",
+    nounForm: "freedom",
     note: "",
   },
   {
@@ -772,6 +842,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should protect individual **freedoms**.",
     meaning: "Một quyền tự do cụ thể",
     article: "Ø",
+    nounForm: "freedoms",
     note: "",
   },
   {
@@ -783,6 +854,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Individuals should take **responsibility** for their actions.",
     meaning: "Trách nhiệm nói chung",
     article: "Ø",
+    nounForm: "responsibility",
     note: "",
   },
   {
@@ -794,6 +866,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Parents have numerous **responsibilities**.",
     meaning: "Một nhiệm vụ, trách nhiệm cụ thể",
     article: "Ø",
+    nounForm: "responsibilities",
     note: "",
   },
   {
@@ -805,6 +878,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Competition** encourages innovation.",
     meaning: "Sự cạnh tranh",
     article: "Ø",
+    nounForm: "competition",
     note: "",
   },
   {
@@ -816,6 +890,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Schools organise academic **competitions**.",
     meaning: "Một cuộc thi",
     article: "Ø",
+    nounForm: "competitions",
     note: "",
   },
   {
@@ -827,6 +902,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Effective **communication** improves relationships.",
     meaning: "Hoạt động giao tiếp",
     article: "Ø",
+    nounForm: "communication",
     note: "",
   },
   {
@@ -838,7 +914,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employees receive official **communications** from management.",
     meaning: "Một thông điệp, văn bản trao đổi",
     article: "Ø",
-    note: "Communications là các thông báo, văn bản trao đổi cụ thể.",
+    nounForm: "communications",
+    note: "Communications ở đây chỉ các thông báo, văn bản trao đổi cụ thể.",
   },
   {
     id: 73,
@@ -849,6 +926,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Social media influences human **behaviour**.",
     meaning: "Hành vi nói chung",
     article: "Ø",
+    nounForm: "behaviour",
     note: "",
   },
   {
@@ -860,7 +938,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Children may develop harmful **behaviours**.",
     meaning: "Một kiểu hành vi cụ thể",
     article: "Ø",
-    note: "Behaviours (Anh-Anh) có thể đếm được khi nói về các kiểu hành vi riêng biệt. Behaviour không đếm được khi nói về hành vi nói chung.",
+    nounForm: "behaviours",
+    note: "Behaviours (Anh-Anh) chỉ các kiểu hành vi riêng biệt. Behaviour nói về hành vi nói chung.",
   },
   {
     id: 75,
@@ -871,6 +950,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Art is an important aspect of **culture**.",
     meaning: "Văn hóa nói chung",
     article: "Ø",
+    nounForm: "culture",
     note: "",
   },
   {
@@ -882,6 +962,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Travelling exposes people to different **cultures**.",
     meaning: "Một nền văn hóa",
     article: "Ø",
+    nounForm: "cultures",
     note: "",
   },
   {
@@ -893,6 +974,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The festival is deeply rooted in **tradition**.",
     meaning: "Truyền thống nói chung",
     article: "Ø",
+    nounForm: "tradition",
     note: "",
   },
   {
@@ -904,6 +986,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Communities should preserve local **traditions**.",
     meaning: "Một phong tục, truyền thống cụ thể",
     article: "Ø",
+    nounForm: "traditions",
     note: "",
   },
   {
@@ -915,6 +998,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Language** is essential for human communication.",
     meaning: "Ngôn ngữ nói chung",
     article: "Ø",
+    nounForm: "language",
     note: "",
   },
   {
@@ -926,6 +1010,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Learning foreign **languages** improves communication skills.",
     meaning: "Một ngôn ngữ cụ thể",
     article: "Ø",
+    nounForm: "languages",
     note: "",
   },
   {
@@ -937,6 +1022,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Religion** can influence social values.",
     meaning: "Tôn giáo nói chung",
     article: "Ø",
+    nounForm: "religion",
     note: "",
   },
   {
@@ -948,6 +1034,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "People should respect different **religions**.",
     meaning: "Một tôn giáo cụ thể",
     article: "Ø",
+    nounForm: "religions",
     note: "",
   },
   {
@@ -959,6 +1046,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education improves access to **employment**.",
     meaning: "Việc làm",
     article: "Ø",
+    nounForm: "employment",
     note: "",
   },
   {
@@ -970,7 +1058,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Advertising** influences consumer behaviour.",
     meaning: "Hoạt động quảng cáo",
     article: "Ø",
-    note: "Advertising là hoạt động quảng cáo nói chung, không đếm được. Một quảng cáo riêng lẻ là an advertisement.",
+    nounForm: "advertising",
+    note: "Advertising chỉ hoạt động quảng cáo nói chung. Một quảng cáo riêng lẻ là an advertisement.",
   },
   {
     id: 85,
@@ -981,6 +1070,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Public transport requires substantial **investment**.",
     meaning: "Hoạt động đầu tư",
     article: "Ø",
+    nounForm: "investment",
     note: "",
   },
   {
@@ -992,6 +1082,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education is a worthwhile **investment**.",
     meaning: "Một khoản đầu tư",
     article: "A/AN",
+    nounForm: "investment",
     note: "",
   },
   {
@@ -1003,6 +1094,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "International **trade** promotes economic growth.",
     meaning: "Hoạt động thương mại",
     article: "Ø",
+    nounForm: "trade",
     note: "",
   },
   {
@@ -1014,6 +1106,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Young people can learn a skilled **trade**.",
     meaning: "Một nghề, một giao dịch",
     article: "A/AN",
+    nounForm: "trade",
     note: "",
   },
   {
@@ -1025,6 +1118,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Industry** contributes to economic growth.",
     meaning: "Hoạt động công nghiệp",
     article: "Ø",
+    nounForm: "industry",
     note: "",
   },
   {
@@ -1036,6 +1130,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Several **industries** rely heavily on technology.",
     meaning: "Một ngành công nghiệp",
     article: "Ø",
+    nounForm: "industries",
     note: "",
   },
   {
@@ -1047,6 +1142,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should invest in public **transport**.",
     meaning: "Hoạt động vận tải",
     article: "Ø",
+    nounForm: "transport",
     note: "",
   },
   {
@@ -1058,6 +1154,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Regular **exercise** improves physical health.",
     meaning: "Hoạt động tập thể dục",
     article: "Ø",
+    nounForm: "exercise",
     note: "",
   },
   {
@@ -1069,7 +1166,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students should complete grammar **exercises**.",
     meaning: "Một bài tập",
     article: "Ø",
-    note: "Exercises là các bài tập riêng biệt. Exercise không đếm được khi chỉ hoạt động tập thể dục.",
+    nounForm: "exercises",
+    note: "Exercises chỉ các bài tập riêng biệt; exercise có thể chỉ hoạt động tập thể dục.",
   },
   {
     id: 94,
@@ -1080,6 +1178,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Everyone should have access to medical **treatment**.",
     meaning: "Sự điều trị",
     article: "Ø",
+    nounForm: "treatment",
     note: "",
   },
   {
@@ -1091,6 +1190,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Scientists are developing new **treatments**.",
     meaning: "Một phương pháp điều trị",
     article: "Ø",
+    nounForm: "treatments",
     note: "",
   },
   {
@@ -1102,6 +1202,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Poor sanitation can lead to **disease**.",
     meaning: "Bệnh tật nói chung",
     article: "Ø",
+    nounForm: "disease",
     note: "",
   },
   {
@@ -1113,6 +1214,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Air pollution can cause respiratory **diseases**.",
     meaning: "Một căn bệnh",
     article: "Ø",
+    nounForm: "diseases",
     note: "",
   },
   {
@@ -1124,6 +1226,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Industrial activities cause environmental **damage**.",
     meaning: "Sự thiệt hại",
     article: "Ø",
+    nounForm: "damage",
     note: "",
   },
   {
@@ -1135,7 +1238,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The company was ordered to pay **damages**.",
     meaning: "Khoản tiền bồi thường (dạng số nhiều đặc biệt)",
     article: "Ø",
-    note: "Damage (không đếm được) chỉ thiệt hại; damages là danh từ số nhiều trong ngữ cảnh pháp lý, chỉ tiền bồi thường thiệt hại. Không dùng a damage trong nghĩa này.",
+    nounForm: "damages",
+    note: "Damages là dạng dùng trong ngữ cảnh pháp lý, chỉ tiền bồi thường thiệt hại. Damage chỉ thiệt hại nói chung.",
     quiz: {
       prompt:
         "Trong tiếng Anh pháp lý, từ nào chỉ khoản tiền bồi thường thiệt hại?",
@@ -1169,6 +1273,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Recycling helps reduce household **waste**.",
     meaning: "Chất thải nói chung",
     article: "Ø",
+    nounForm: "waste",
     note: "",
   },
   {
@@ -1180,7 +1285,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Factories must dispose of hazardous **waste** safely.",
     meaning: "Chất thải nguy hại nói chung",
     article: "Ø",
-    note: "Waste thường là danh từ không đếm được trong IELTS. Nếu muốn nói nhiều loại chất thải, dùng different types of waste; types mới là danh từ đếm được.",
+    nounForm: "waste",
+    note: "Giữ nguyên waste khi nói về chất thải nói chung. Nếu muốn nói nhiều loại, dùng different types of waste.",
   },
   {
     id: 102,
@@ -1191,6 +1297,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Renewable **energy** reduces carbon emissions.",
     meaning: "Năng lượng",
     article: "Ø",
+    nounForm: "energy",
     note: "",
   },
   {
@@ -1202,7 +1309,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students should focus their **energies** on learning.",
     meaning: "Sức lực, nỗ lực (thường ở dạng số nhiều)",
     article: "Từ sở hữu: their",
-    note: "Energies trong focus one’s energies on chỉ sức lực và nỗ lực dành cho một việc. Energy cũng có thể dùng ở số ít với nghĩa sức lực; ở đây ta luyện cụm energies số nhiều, không phải đếm các đơn vị năng lượng.",
+    nounForm: "energies",
+    grammarAlternatives: [{ article: "Ø", nounForm: "energy" }],
+    note: "Their là từ sở hữu nên không thêm mạo từ. Focus their energies on và focus their energy on đều tự nhiên; câu mẫu dùng energies.",
     quiz: {
       prompt:
         "Trong cách diễn đạt focus one’s energies on, energies được dùng với nghĩa nào?",
@@ -1236,6 +1345,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Natural **light** improves the learning environment.",
     meaning: "Ánh sáng",
     article: "Ø",
+    nounForm: "light",
     note: "",
   },
   {
@@ -1247,6 +1357,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Energy-efficient **lights** reduce electricity consumption.",
     meaning: "Một nguồn sáng, chiếc đèn",
     article: "Ø",
+    nounForm: "lights",
     note: "",
   },
   {
@@ -1258,6 +1369,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Excessive **noise** can disrupt sleep.",
     meaning: "Tiếng ồn nói chung",
     article: "Ø",
+    nounForm: "noise",
     note: "",
   },
   {
@@ -1269,6 +1381,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Loud **noises** can disturb local residents.",
     meaning: "Một âm thanh cụ thể",
     article: "Ø",
+    nounForm: "noises",
     note: "",
   },
   {
@@ -1280,6 +1393,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Urban residents often lack living **space**.",
     meaning: "Không gian",
     article: "Ø",
+    nounForm: "space",
     note: "",
   },
   {
@@ -1291,7 +1405,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Cities need more public **spaces**.",
     meaning: "Một chỗ, khu vực cụ thể",
     article: "Ø",
-    note: "Public spaces là những khu vực hoặc địa điểm riêng biệt; space không đếm được nếu chỉ diện tích/không gian nói chung.",
+    nounForm: "spaces",
+    note: "Public spaces là các khu vực công cộng riêng biệt, không phải diện tích nói chung.",
   },
   {
     id: 110,
@@ -1302,6 +1417,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Urbanisation reduces the amount of agricultural **land**.",
     meaning: "Đất đai",
     article: "Ø",
+    nounForm: "land",
     note: "",
   },
   {
@@ -1313,6 +1429,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Early explorers travelled to distant **lands**.",
     meaning: "Một vùng đất, xứ sở",
     article: "Ø",
+    nounForm: "lands",
     note: "",
   },
   {
@@ -1324,6 +1441,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Everyone should have access to nutritious **food**.",
     meaning: "Thực phẩm nói chung",
     article: "Ø",
+    nounForm: "food",
     note: "",
   },
   {
@@ -1335,6 +1453,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Processed **foods** often contain added salt.",
     meaning: "Một loại thực phẩm",
     article: "Ø",
+    nounForm: "foods",
     note: "",
   },
   {
@@ -1346,6 +1465,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Recycling reduces the amount of raw **material** required.",
     meaning: "Vật liệu nói chung",
     article: "Ø",
+    nounForm: "material",
     note: "",
   },
   {
@@ -1357,6 +1477,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Construction requires various **materials**.",
     meaning: "Một loại vật liệu",
     article: "Ø",
+    nounForm: "materials",
     note: "",
   },
   {
@@ -1368,6 +1489,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Human **hair** grows continuously.",
     meaning: "Tóc nói chung",
     article: "Ø",
+    nounForm: "hair",
     note: "",
   },
   {
@@ -1379,6 +1501,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The researchers examined individual **hairs**.",
     meaning: "Một sợi tóc",
     article: "Ø",
+    nounForm: "hairs",
     note: "",
   },
   {
@@ -1390,6 +1513,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The country experienced rapid economic **growth**.",
     meaning: "Sự tăng trưởng",
     article: "Ø",
+    nounForm: "growth",
     note: "",
   },
   {
@@ -1401,7 +1525,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The company recorded 10% **growth** in sales.",
     meaning: "Mức tăng trưởng doanh số",
     article: "Ø",
-    note: "Trong Task 1, growth với nghĩa tăng trưởng thường không đếm được. Viết 10% growth in sales; không cần a. Có thể dùng a 10% increase in sales nếu muốn dùng danh từ đếm được.",
+    nounForm: "growth",
+    grammarAlternatives: [{ article: "A/AN", nounForm: "growth" }],
+    note: "Câu mẫu dùng 10% growth in sales; a 10% growth in sales cũng có thể chỉ một mức tăng cụ thể.",
   },
   {
     id: 120,
@@ -1412,7 +1538,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The rate of **increase** slowed after 2010.",
     meaning: "Sự gia tăng nói chung (cách dùng U hạn chế)",
     article: "Ø",
-    note: "Increase trong rate of increase chỉ sự gia tăng nói chung, không đếm từng đợt. Một đợt tăng riêng biệt có thể là an increase.",
+    nounForm: "increase",
+    note: "Trong rate of increase, increase chỉ sự gia tăng nói chung. An increase chỉ một đợt tăng cụ thể.",
   },
   {
     id: 121,
@@ -1423,6 +1550,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "There was a significant **increase** in sales.",
     meaning: "Một mức hoặc đợt gia tăng",
     article: "A/AN",
+    nounForm: "increase",
     note: "",
   },
   {
@@ -1434,6 +1562,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The industry was in **decline** throughout the period.",
     meaning: "Sự suy giảm nói chung",
     article: "Ø",
+    nounForm: "decline",
     note: "",
   },
   {
@@ -1445,6 +1574,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The figure experienced a sharp **decline**.",
     meaning: "Một đợt hoặc mức suy giảm",
     article: "A/AN",
+    nounForm: "decline",
     note: "",
   },
   {
@@ -1456,6 +1586,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Demand** for electricity increased considerably.",
     meaning: "Nhu cầu",
     article: "Ø",
+    nounForm: "demand",
     note: "",
   },
   {
@@ -1467,6 +1598,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Consumers made several **demands** for better services.",
     meaning: "Một yêu cầu, đòi hỏi",
     article: "Ø",
+    nounForm: "demands",
     note: "",
   },
   {
@@ -1478,6 +1610,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The balance between **supply** and demand changed.",
     meaning: "Sự cung ứng",
     article: "Ø",
+    nounForm: "supply",
     note: "",
   },
   {
@@ -1489,6 +1622,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The region had a limited **supply** of clean water.",
     meaning: "Một nguồn hoặc lượng cung cấp",
     article: "A/AN",
+    nounForm: "supply",
     note: "",
   },
   {
@@ -1500,6 +1634,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Steel **production** increased significantly.",
     meaning: "Hoạt động sản xuất",
     article: "Ø",
+    nounForm: "production",
     note: "",
   },
   {
@@ -1511,6 +1646,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The theatre staged several new **productions**.",
     meaning: "Một tác phẩm, chương trình được sản xuất",
     article: "Ø",
+    nounForm: "productions",
     note: "",
   },
   {
@@ -1522,6 +1658,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Electricity **consumption** declined gradually.",
     meaning: "Sự tiêu thụ",
     article: "Ø",
+    nounForm: "consumption",
     note: "",
   },
   {
@@ -1534,7 +1671,9 @@ const ANNIE_WRITING_QUESTIONS = [
       "The household’s average daily water **consumption** was 50 litres.",
     meaning: "Mức tiêu thụ nước nói chung",
     article: "Từ sở hữu: the household’s",
-    note: "Consumption thường không đếm được với nghĩa mức tiêu thụ. Câu mẫu dùng the household’s để xác định hộ gia đình, không dùng a/an trước consumption.",
+    nounForm: "consumption",
+    grammarAlternatives: [{ article: "THE", nounForm: "consumption" }],
+    note: "The household’s là cụm sở hữu, nên không thêm a/an/the trước cụm water consumption. Có thể viết the average daily water consumption of that household.",
     head: "consumption",
   },
   {
@@ -1546,6 +1685,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Government **expenditure** on education increased.",
     meaning: "Chi tiêu nói chung",
     article: "Ø",
+    nounForm: "expenditure",
     note: "",
   },
   {
@@ -1558,6 +1698,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Military **expenditures** accounted for a significant share of the budget.",
     meaning: "Một khoản chi tiêu",
     article: "Ø",
+    nounForm: "expenditures",
     note: "",
   },
   {
@@ -1569,6 +1710,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Average household **income** rose steadily.",
     meaning: "Thu nhập nói chung",
     article: "Ø",
+    nounForm: "income",
     note: "",
   },
   {
@@ -1580,7 +1722,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Families on low **incomes** spent more on necessities.",
     meaning: "Một khoản hoặc mức thu nhập",
     article: "Ø",
-    note: "Low incomes ở số nhiều khi nói đến các mức thu nhập riêng của các gia đình. Income cũng không đếm được khi chỉ thu nhập nói chung, chẳng hạn average household income.",
+    nounForm: "incomes",
+    note: "Low incomes chỉ các mức thu nhập riêng của các gia đình. Income chỉ thu nhập nói chung.",
   },
   {
     id: 136,
@@ -1591,6 +1734,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Advertising **revenue** increased substantially.",
     meaning: "Doanh thu nói chung",
     article: "Ø",
+    nounForm: "revenue",
     note: "",
   },
   {
@@ -1602,7 +1746,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Tax **revenues** rose between 2000 and 2010.",
     meaning: "Các khoản doanh thu",
     article: "Ø",
-    note: "Revenues ở số nhiều khi nói về các khoản thu hoặc nguồn thu riêng biệt. Revenue không đếm được khi chỉ tổng doanh thu hoặc thu nhập nói chung.",
+    nounForm: "revenues",
+    note: "Tax revenues chỉ các khoản thu riêng biệt từ nhiều loại thuế.",
   },
   {
     id: 138,
@@ -1613,6 +1758,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Companies operate primarily for **profit**.",
     meaning: "Lợi nhuận nói chung",
     article: "Ø",
+    nounForm: "profit",
     note: "",
   },
   {
@@ -1624,6 +1770,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The company made a **profit** of $2 million.",
     meaning: "Một khoản lợi nhuận",
     article: "A/AN",
+    nounForm: "profit",
     note: "",
   },
   {
@@ -1635,6 +1782,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The chart illustrates the extent of forest **loss**.",
     meaning: "Sự mất mát",
     article: "Ø",
+    nounForm: "loss",
     note: "",
   },
   {
@@ -1646,6 +1794,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The company recorded significant financial **losses**.",
     meaning: "Một khoản thua lỗ hoặc tổn thất",
     article: "Ø",
+    nounForm: "losses",
     note: "",
   },
   {
@@ -1657,7 +1806,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Population** growth slowed after 2010.",
     meaning: "Dân số nói chung",
     article: "Ø",
-    note: "Population bổ nghĩa cho growth (danh từ chính), cho biết sự tăng trưởng của cái gì. Việc không có a/an ở trước population trong cụm này không đủ để kết luận population không đếm được. A population of 2 million là cách dùng đếm được.",
+    nounForm: "population",
+    note: "Population bổ nghĩa cho growth, không phải danh từ chính của cả cụm. Giữ nguyên population trong population growth.",
     quiz: {
       prompt: "Trong cụm population growth, population có chức năng gì?",
       options: [
@@ -1690,6 +1840,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The city had a **population** of 2 million.",
     meaning: "Dân số của một khu vực, một quần thể",
     article: "A/AN",
+    nounForm: "population",
     note: "",
   },
   {
@@ -1702,6 +1853,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "The diagram illustrates the **movement** of water through the system.",
     meaning: "Sự di chuyển",
     article: "THE",
+    nounForm: "movement",
     note: "",
   },
   {
@@ -1713,6 +1865,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The device performs several mechanical **movements**.",
     meaning: "Một chuyển động, phong trào",
     article: "Ø",
+    nounForm: "movements",
     note: "",
   },
   {
@@ -1724,6 +1877,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "There was considerable **variation** in household spending.",
     meaning: "Sự biến động, khác biệt nói chung",
     article: "Ø",
+    nounForm: "variation",
+    grammarAlternatives: [{ article: "A/AN", nounForm: "variation" }],
     note: "",
   },
   {
@@ -1735,6 +1890,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "The figures showed significant regional **variations**.",
     meaning: "Một biến thể hoặc khác biệt cụ thể",
     article: "Ø",
+    nounForm: "variations",
     note: "",
   },
   {
@@ -1746,6 +1902,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Education** promotes social mobility.",
     meaning: "",
     article: "Ø",
+    nounForm: "education",
     note: "",
   },
   {
@@ -1757,6 +1914,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Students acquire **knowledge** through formal education.",
     meaning: "",
     article: "Ø",
+    nounForm: "knowledge",
     note: "",
   },
   {
@@ -1768,6 +1926,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Universities should invest more in **research**.",
     meaning: "",
     article: "Ø",
+    nounForm: "research",
     note: "",
   },
   {
@@ -1780,6 +1939,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Excessive **academic pressure** can affect students' mental health.",
     meaning: "",
     article: "Ø",
+    nounForm: "pressure",
     note: "",
     head: "pressure",
   },
@@ -1792,6 +1952,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Increasing **school funding** can improve educational outcomes.",
     meaning: "",
     article: "Ø",
+    nounForm: "funding",
     note: "",
     head: "funding",
   },
@@ -1804,6 +1965,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should reform **the education system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
+    grammarAlternatives: [{ article: "Ø", nounForm: "systems" }],
     note: "",
     head: "system",
   },
@@ -1817,6 +1980,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Financial literacy should be included in **the national curriculum**.",
     meaning: "",
     article: "THE",
+    nounForm: "curriculum",
     note: "",
     head: "curriculum",
   },
@@ -1829,7 +1993,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Every child deserves **a good education**.",
     meaning: "",
     article: "A/AN",
-    note: "A good education chỉ nền giáo dục mà một người nhận được; education có thể dùng với a/an ở nghĩa này. Education nói chung không đếm được.",
+    nounForm: "education",
+    note: "A good education chỉ nền giáo dục mà một người nhận được. Giữ nguyên education.",
     head: "education",
   },
   {
@@ -1841,7 +2006,9 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employees should have **a basic knowledge of** technology.",
     meaning: "Mức độ hiểu biết về một lĩnh vực",
     article: "A/AN",
-    note: "Knowledge thường không đếm được khi chỉ kiến thức nói chung. Tuy nhiên, a good knowledge of / a basic knowledge of là cấu trúc tự nhiên chỉ mức độ hiểu biết về một lĩnh vực. Không dùng knowledges trong nghĩa này.",
+    nounForm: "knowledge",
+    grammarAlternatives: [{ article: "Ø", nounForm: "knowledge" }],
+    note: "A basic knowledge of là cấu trúc tự nhiên chỉ mức độ hiểu biết; basic knowledge of cũng dùng được. Giữ nguyên knowledge.",
     quiz: {
       prompt:
         "Khi chỉ mức độ hiểu biết về một lĩnh vực, knowledge có thể đứng trong cấu trúc nào?",
@@ -1877,7 +2044,9 @@ const ANNIE_WRITING_QUESTIONS = [
       "Studying history helps students develop **a deep understanding of** their culture.",
     meaning: "Mức độ hiểu biết sâu sắc",
     article: "A/AN",
-    note: "Understanding thường không đếm được khi nói về sự hiểu biết nói chung. Cấu trúc a deep understanding of diễn tả mức độ hiểu biết cụ thể; không cần coi đây là một vật có thể đếm.",
+    nounForm: "understanding",
+    grammarAlternatives: [{ article: "Ø", nounForm: "understanding" }],
+    note: "A deep understanding of diễn tả mức độ hiểu biết cụ thể; deep understanding of cũng dùng được. Giữ nguyên understanding.",
     quiz: {
       prompt:
         "Khi chỉ mức độ hiểu biết về một vấn đề, understanding có thể đứng trong cấu trúc nào?",
@@ -1912,6 +2081,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Spending time in **nature** can improve mental well-being.",
     meaning: "",
     article: "Ø",
+    nounForm: "nature",
     note: "",
   },
   {
@@ -1923,6 +2093,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Industrial activities contribute to **pollution**.",
     meaning: "",
     article: "Ø",
+    nounForm: "pollution",
     note: "",
   },
   {
@@ -1934,6 +2105,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Deforestation poses a serious threat to **wildlife**.",
     meaning: "",
     article: "Ø",
+    nounForm: "wildlife",
     note: "",
   },
   {
@@ -1945,6 +2117,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Habitat destruction leads to a loss of **biodiversity**.",
     meaning: "",
     article: "Ø",
+    nounForm: "biodiversity",
     note: "",
   },
   {
@@ -1956,6 +2129,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Industrialisation can cause significant **environmental damage**.",
     meaning: "",
     article: "Ø",
+    nounForm: "damage",
     note: "",
     head: "damage",
   },
@@ -1968,7 +2142,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Individuals have a responsibility to protect **the environment**.",
     meaning: "",
     article: "THE",
-    note: "Environment có thể đếm được (an environment, different environments). The environment là cách nói thông thường về môi trường tự nhiên.",
+    nounForm: "environment",
+    note: "The environment là cách gọi thông dụng khi nói về môi trường tự nhiên. Giữ nguyên environment.",
   },
   {
     id: 164,
@@ -1979,6 +2154,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Human activities can disrupt **the ecosystem**.",
     meaning: "",
     article: "THE",
+    nounForm: "ecosystem",
+    grammarAlternatives: [{ article: "Ø", nounForm: "ecosystems" }],
     note: "",
   },
   {
@@ -1990,7 +2167,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Vehicles release greenhouse gases into **the atmosphere**.",
     meaning: "",
     article: "THE",
-    note: "The atmosphere chỉ bầu khí quyển Trái Đất.",
+    nounForm: "atmosphere",
+    note: "The atmosphere chỉ bầu khí quyển Trái Đất. Giữ nguyên atmosphere.",
   },
   {
     id: 166,
@@ -2001,6 +2179,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Industrial waste is **a major source of pollution**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "source",
     note: "",
     head: "source",
   },
@@ -2013,6 +2192,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Deforestation represents **a serious environmental threat**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "threat",
     note: "",
     head: "threat",
   },
@@ -2025,6 +2205,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Technology** improves workplace productivity.",
     meaning: "",
     article: "Ø",
+    nounForm: "technology",
     note: "",
   },
   {
@@ -2036,6 +2217,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Online platforms provide easy access to **information**.",
     meaning: "",
     article: "Ø",
+    nounForm: "information",
     note: "",
   },
   {
@@ -2047,6 +2229,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Hospitals require modern **equipment**.",
     meaning: "",
     article: "Ø",
+    nounForm: "equipment",
     note: "",
   },
   {
@@ -2058,7 +2241,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Social media** influences consumer behaviour.",
     meaning: "",
     article: "Ø",
-    note: "Social media có thể được hiểu như một hiện tượng chung (động từ số ít) hoặc các phương tiện/nền tảng (động từ số nhiều). Câu mẫu coi social media là hiện tượng chung nên dùng influences. Không mặc định mọi danh từ kết thúc bằng -a đều là danh từ số nhiều.",
+    nounForm: "social media",
+    note: "Giữ nguyên cụm social media khi nói về mạng xã hội nói chung, không thêm mạo từ hay s/es. Câu mẫu dùng influences.",
     quiz: {
       prompt:
         "Khi social media nói về mạng xã hội nói chung, quy tắc hòa hợp chủ ngữ – động từ nào đúng?",
@@ -2093,6 +2277,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Technological progress** drives economic growth.",
     meaning: "",
     article: "Ø",
+    nounForm: "progress",
     note: "",
     head: "progress",
   },
@@ -2106,7 +2291,8 @@ const ANNIE_WRITING_QUESTIONS = [
       "Students can access educational resources through **the Internet**.",
     meaning: "",
     article: "THE",
-    note: "Trong văn viết IELTS, the Internet là cách gọi thông dụng của mạng Internet toàn cầu; internet cũng thường được viết thường. Ở đây kiểm tra mạo từ trong through the Internet, không yêu cầu phân loại C/U.",
+    nounForm: "Internet",
+    note: "The Internet là cách gọi thông dụng khi nói về mạng Internet toàn cầu.",
     quiz: {
       prompt:
         "Cách gọi thông dụng nào dùng sau through khi nói về mạng Internet toàn cầu?",
@@ -2140,6 +2326,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Unequal access to technology can widen **the digital divide**.",
     meaning: "",
     article: "THE",
+    nounForm: "divide",
     note: "",
     head: "divide",
   },
@@ -2153,6 +2340,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Developing **a new technology** often requires substantial investment.",
     meaning: "",
     article: "A/AN",
+    nounForm: "technology",
     note: "",
     head: "technology",
   },
@@ -2165,6 +2353,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**An innovation** can transform an entire industry.",
     meaning: "",
     article: "A/AN",
+    nounForm: "innovation",
     note: "",
   },
   {
@@ -2176,7 +2365,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Social media serves as **a means of communication**.",
     meaning: "",
     article: "A/AN",
-    note: "Means là danh từ đếm được có dạng số ít và số nhiều giống nhau: a means, several means. Danh từ chính là means, không phải communication.",
+    nounForm: "means",
+    note: "Means có dạng số ít và số nhiều giống nhau. A means of communication chỉ một phương tiện giao tiếp.",
     head: "means",
   },
   {
@@ -2188,6 +2378,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Everyone should have access to affordable **healthcare**.",
     meaning: "",
     article: "Ø",
+    nounForm: "healthcare",
     note: "",
   },
   {
@@ -2199,6 +2390,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Regular **exercise** improves physical and mental health.",
     meaning: "",
     article: "Ø",
+    nounForm: "exercise",
     note: "",
   },
   {
@@ -2210,6 +2402,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Proper **nutrition** is essential for children's development.",
     meaning: "",
     article: "Ø",
+    nounForm: "nutrition",
     note: "",
   },
   {
@@ -2221,6 +2414,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Excessive workloads can cause **stress**.",
     meaning: "",
     article: "Ø",
+    nounForm: "stress",
     note: "",
   },
   {
@@ -2232,6 +2426,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Regular physical activity helps people maintain **good health**.",
     meaning: "",
     article: "Ø",
+    nounForm: "health",
     note: "",
     head: "health",
   },
@@ -2244,6 +2439,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Population ageing places pressure on **the healthcare system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
+    grammarAlternatives: [{ article: "Ø", nounForm: "systems" }],
     note: "",
     head: "system",
   },
@@ -2256,6 +2453,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Adequate sleep supports **the immune system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
     note: "",
     head: "system",
   },
@@ -2269,6 +2467,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Schools should encourage students to adopt **a healthy lifestyle**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "lifestyle",
     note: "",
     head: "lifestyle",
   },
@@ -2281,6 +2480,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**A balanced diet** provides essential nutrients.",
     meaning: "",
     article: "A/AN",
+    nounForm: "diet",
     note: "",
     head: "diet",
   },
@@ -2293,6 +2493,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Air pollution poses **a significant health risk**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "risk",
     note: "",
     head: "risk",
   },
@@ -2305,6 +2506,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Education enables individuals to contribute to **society**.",
     meaning: "",
     article: "Ø",
+    nounForm: "society",
     note: "",
   },
   {
@@ -2316,6 +2518,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Unemployment can contribute to **poverty**.",
     meaning: "",
     article: "Ø",
+    nounForm: "poverty",
     note: "",
   },
   {
@@ -2327,6 +2530,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Equal access to education can reduce **inequality**.",
     meaning: "",
     article: "Ø",
+    nounForm: "inequality",
     note: "",
   },
   {
@@ -2338,6 +2542,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should invest in **social welfare**.",
     meaning: "",
     article: "Ø",
+    nounForm: "welfare",
     note: "",
     head: "welfare",
   },
@@ -2350,6 +2555,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Excessive **public spending** may increase government debt.",
     meaning: "",
     article: "Ø",
+    nounForm: "spending",
     note: "",
     head: "spending",
   },
@@ -2362,7 +2568,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should raise awareness among **the public**.",
     meaning: "",
     article: "THE",
-    note: "The public là danh từ tập hợp chỉ công chúng nói chung. Có thể hòa hợp với động từ số ít hoặc số nhiều tùy cách xem nhóm là một thể thống nhất hay các thành viên. A public/publics có thể mang nghĩa nhóm công chúng cụ thể, không phải nghĩa chung của câu.",
+    nounForm: "public",
+    note: "The public là cách gọi công chúng nói chung. Giữ nguyên public trong cụm này.",
     quiz: {
       prompt:
         "Khi public là danh từ mang nghĩa công chúng nói chung, cách dùng nào phù hợp?",
@@ -2396,6 +2603,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**The government** should protect vulnerable groups.",
     meaning: "",
     article: "THE",
+    nounForm: "government",
+    grammarAlternatives: [{ article: "Ø", nounForm: "governments" }],
     note: "",
   },
   {
@@ -2408,6 +2617,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Small businesses make significant contributions to **the economy**.",
     meaning: "",
     article: "THE",
+    nounForm: "economy",
     note: "",
   },
   {
@@ -2419,7 +2629,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Community activities foster **a sense of belonging**.",
     meaning: "",
     article: "A/AN",
-    note: "Sense là danh từ chính và có thể đếm được ở nghĩa một cảm giác: a sense of belonging. Belonging không phải danh từ cần phân loại.",
+    nounForm: "sense",
+    note: "A sense of belonging chỉ một cảm giác. Mạo từ đi với danh từ chính sense, không phải belonging.",
     head: "sense",
   },
   {
@@ -2431,6 +2642,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Protecting the environment is **a social responsibility**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "responsibility",
     note: "",
     head: "responsibility",
   },
@@ -2443,6 +2655,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Technological advances have changed the nature of **work**.",
     meaning: "",
     article: "Ø",
+    nounForm: "work",
     note: "",
   },
   {
@@ -2454,6 +2667,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Higher education improves access to **employment**.",
     meaning: "",
     article: "Ø",
+    nounForm: "employment",
     note: "",
   },
   {
@@ -2465,6 +2679,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employers should provide professional **training**.",
     meaning: "",
     article: "Ø",
+    nounForm: "training",
     note: "",
   },
   {
@@ -2476,6 +2691,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Internships allow students to gain practical **experience**.",
     meaning: "",
     article: "Ø",
+    nounForm: "experience",
     note: "",
   },
   {
@@ -2487,6 +2703,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Flexible working arrangements can improve **job satisfaction**.",
     meaning: "",
     article: "Ø",
+    nounForm: "satisfaction",
     note: "",
     head: "satisfaction",
   },
@@ -2499,6 +2716,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Graduates often face difficulties entering **the labour market**.",
     meaning: "",
     article: "THE",
+    nounForm: "market",
     note: "",
     head: "market",
   },
@@ -2511,6 +2729,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Economic growth can reduce **the unemployment rate**.",
     meaning: "",
     article: "THE",
+    nounForm: "rate",
     note: "",
     head: "rate",
   },
@@ -2523,6 +2742,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Many graduates struggle to find **a job**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "job",
     note: "",
   },
   {
@@ -2534,6 +2754,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Employment allows individuals to earn **a stable income**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "income",
     note: "",
     head: "income",
   },
@@ -2546,6 +2767,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Studying abroad may provide **a valuable career opportunity**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "opportunity",
     note: "",
     head: "opportunity",
   },
@@ -2558,6 +2780,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Social inequality may contribute to **crime**.",
     meaning: "",
     article: "Ø",
+    nounForm: "crime",
     note: "",
   },
   {
@@ -2570,6 +2793,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Excessive exposure to **violence** may negatively affect children.",
     meaning: "",
     article: "Ø",
+    nounForm: "violence",
     note: "",
   },
   {
@@ -2581,6 +2805,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Sensational crime reporting can create unnecessary **fear**.",
     meaning: "",
     article: "Ø",
+    nounForm: "fear",
     note: "",
   },
   {
@@ -2592,6 +2817,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Punishment** alone may not prevent reoffending.",
     meaning: "",
     article: "Ø",
+    nounForm: "punishment",
     note: "",
   },
   {
@@ -2603,6 +2829,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Social exclusion may contribute to **criminal behaviour**.",
     meaning: "",
     article: "Ø",
+    nounForm: "behaviour",
     note: "",
     head: "behaviour",
   },
@@ -2615,7 +2842,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "All citizens are expected to obey **the law**.",
     meaning: "",
     article: "THE",
-    note: "The law ở đây chỉ luật pháp nói chung; a law là một đạo luật cụ thể.",
+    nounForm: "law",
+    note: "The law chỉ luật pháp nói chung; a law chỉ một đạo luật cụ thể.",
   },
   {
     id: 214,
@@ -2627,7 +2855,8 @@ const ANNIE_WRITING_QUESTIONS = [
       "**The police** play an important role in maintaining public safety.",
     meaning: "",
     article: "THE",
-    note: "The police chỉ lực lượng cảnh sát và đi với động từ số nhiều: the police play / are. Muốn nói một cảnh sát, dùng a police officer, không dùng a police.",
+    nounForm: "police",
+    note: "The police chỉ lực lượng cảnh sát. Giữ nguyên police, không thêm s/es; động từ trong mẫu là play.",
     quiz: {
       prompt:
         "Khi the police chỉ lực lượng cảnh sát, động từ theo sau dùng dạng nào?",
@@ -2656,6 +2885,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Effective social policies may help reduce **the crime rate**.",
     meaning: "",
     article: "THE",
+    nounForm: "rate",
+    grammarAlternatives: [{ article: "Ø", nounForm: "rates" }],
     note: "",
     head: "rate",
   },
@@ -2669,6 +2900,8 @@ const ANNIE_WRITING_QUESTIONS = [
       "Rehabilitation should be an important part of **the justice system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
+    grammarAlternatives: [{ article: "Ø", nounForm: "systems" }],
     note: "",
     head: "system",
   },
@@ -2681,6 +2914,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Individuals who commit **a crime** should be held accountable.",
     meaning: "",
     article: "A/AN",
+    nounForm: "crime",
     note: "",
   },
   {
@@ -2692,6 +2926,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Theft is **a criminal act**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "act",
     note: "",
     head: "act",
   },
@@ -2704,6 +2939,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "A serious offence may result in **a prison sentence**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "sentence",
     note: "",
     head: "sentence",
   },
@@ -2716,6 +2952,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Urban population growth often leads to heavier **traffic**.",
     meaning: "",
     article: "Ø",
+    nounForm: "traffic",
     note: "",
   },
   {
@@ -2727,6 +2964,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should invest more in **public transport**.",
     meaning: "",
     article: "Ø",
+    nounForm: "transport",
     note: "",
     head: "transport",
   },
@@ -2740,6 +2978,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Developing modern **infrastructure** requires substantial funding.",
     meaning: "",
     article: "Ø",
+    nounForm: "infrastructure",
     note: "",
   },
   {
@@ -2751,6 +2990,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Encouraging public transport use can reduce **congestion**.",
     meaning: "",
     article: "Ø",
+    nounForm: "congestion",
     note: "",
   },
   {
@@ -2762,6 +3002,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Stricter traffic regulations can improve **road safety**.",
     meaning: "",
     article: "Ø",
+    nounForm: "safety",
     note: "",
     head: "safety",
   },
@@ -2775,6 +3016,8 @@ const ANNIE_WRITING_QUESTIONS = [
       "Population growth places increasing pressure on **the transport system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
+    grammarAlternatives: [{ article: "Ø", nounForm: "systems" }],
     note: "",
     head: "system",
   },
@@ -2787,6 +3030,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Governments should allocate more funding to **the road network**.",
     meaning: "",
     article: "THE",
+    nounForm: "network",
+    grammarAlternatives: [{ article: "Ø", nounForm: "networks" }],
     note: "",
     head: "network",
   },
@@ -2799,6 +3044,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Being stuck in **a traffic jam** can cause frustration.",
     meaning: "",
     article: "A/AN",
+    nounForm: "jam",
     note: "",
     head: "jam",
   },
@@ -2811,6 +3057,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Owning **a private vehicle** provides greater flexibility.",
     meaning: "",
     article: "A/AN",
+    nounForm: "vehicle",
     note: "",
     head: "vehicle",
   },
@@ -2823,7 +3070,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "A bicycle is **an environmentally friendly means of transport**.",
     meaning: "",
     article: "A/AN",
-    note: "Means là danh từ đếm được có dạng số ít và số nhiều giống nhau. Trong a means of transport, a đi với means, không đi với transport.",
+    nounForm: "means",
+    note: "Means giữ nguyên ở cả số ít và số nhiều. An đi trước environmentally friendly, không phải do chữ cái đầu của means.",
     head: "means",
   },
   {
@@ -2836,6 +3084,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Effective **parenting** supports children's emotional development.",
     meaning: "",
     article: "Ø",
+    nounForm: "parenting",
     note: "",
   },
   {
@@ -2847,6 +3096,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Affordable **childcare** enables parents to return to work.",
     meaning: "",
     article: "Ø",
+    nounForm: "childcare",
     note: "",
   },
   {
@@ -2859,6 +3109,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Children should be given sufficient **freedom** to explore their interests.",
     meaning: "",
     article: "Ø",
+    nounForm: "freedom",
     note: "",
   },
   {
@@ -2871,6 +3122,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Allowing children to make decisions helps them develop **independence**.",
     meaning: "",
     article: "Ø",
+    nounForm: "independence",
     note: "",
   },
   {
@@ -2882,6 +3134,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Children require appropriate **parental guidance**.",
     meaning: "",
     article: "Ø",
+    nounForm: "guidance",
     note: "",
     head: "guidance",
   },
@@ -2895,6 +3148,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Economic pressures can affect the stability of **the family unit**.",
     meaning: "",
     article: "THE",
+    nounForm: "unit",
     note: "",
     head: "unit",
   },
@@ -2908,6 +3162,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Technology has changed **the role of parents** in children's education.",
     meaning: "",
     article: "THE",
+    nounForm: "role",
     note: "",
     head: "role",
   },
@@ -2920,6 +3175,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Every child deserves **a happy childhood**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "childhood",
     note: "",
     head: "childhood",
   },
@@ -2933,6 +3189,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Open communication helps parents maintain **a healthy relationship** with their children.",
     meaning: "",
     article: "A/AN",
+    nounForm: "relationship",
     note: "",
     head: "relationship",
   },
@@ -2945,6 +3202,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Advertising** influences purchasing decisions.",
     meaning: "",
     article: "Ø",
+    nounForm: "advertising",
     note: "",
   },
   {
@@ -2956,7 +3214,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Many people obtain **news** through social media.",
     meaning: "",
     article: "Ø",
-    note: "News không đếm được dù có -s, không dùng a news.",
+    nounForm: "news",
+    note: "News vốn có s ở cuối. Giữ nguyên news; không viết a news hay newses.",
   },
   {
     id: 241,
@@ -2967,6 +3226,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Television provides affordable **entertainment**.",
     meaning: "",
     article: "Ø",
+    nounForm: "entertainment",
     note: "",
   },
   {
@@ -2978,6 +3238,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Companies use social media to generate **publicity**.",
     meaning: "",
     article: "Ø",
+    nounForm: "publicity",
     note: "",
   },
   {
@@ -2989,6 +3250,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Social media can facilitate the spread of **misinformation**.",
     meaning: "",
     article: "Ø",
+    nounForm: "misinformation",
     note: "",
   },
   {
@@ -3000,7 +3262,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**The media** play a significant role in shaping public opinion.",
     meaning: "",
     article: "THE",
-    note: "The media chỉ giới truyền thông. Trong câu mẫu, dùng play vì coi đó là nhiều cơ quan truyền thông. Cách dùng động từ số ít cũng gặp khi xem media như một thể thống nhất.",
+    nounForm: "media",
+    note: "The media chỉ giới truyền thông. Giữ nguyên media, không thêm s/es; câu mẫu dùng play.",
     quiz: {
       prompt: "Trong câu này, the media chỉ đối tượng nào?",
       options: [
@@ -3033,7 +3296,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**The press** should report events objectively.",
     meaning: "",
     article: "THE",
-    note: "The press chỉ giới báo chí nói chung, không phải một máy in. Khi công cụ in ấn là một vật riêng biệt, press có thể dùng ở dạng a press / presses.",
+    nounForm: "press",
+    note: "The press chỉ giới báo chí. Giữ nguyên press trong cụm này.",
     quiz: {
       prompt:
         "Khi press mang nghĩa giới báo chí nói chung, cách dùng nào phù hợp nhất?",
@@ -3068,7 +3332,8 @@ const ANNIE_WRITING_QUESTIONS = [
       "People increasingly rely on online platforms to follow **the news**.",
     meaning: "",
     article: "THE",
-    note: "News không đếm được dù có -s; the news là cụm thông dụng.",
+    nounForm: "news",
+    note: "The news là cách nói thông dụng khi nói về tin tức. Giữ nguyên news, không thêm s/es.",
   },
   {
     id: 247,
@@ -3079,6 +3344,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**An advertisement** can influence consumer preferences.",
     meaning: "",
     article: "A/AN",
+    nounForm: "advertisement",
     note: "",
   },
   {
@@ -3090,7 +3356,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**A news report** should present accurate information.",
     meaning: "",
     article: "A/AN",
-    note: "Report là danh từ chính, đếm được. News không đếm được dù có -s; a đi với report, không đi với news.",
+    nounForm: "report",
+    note: "A news report chỉ một bản tin; report là danh từ chính và giữ nguyên ở đây.",
     head: "report",
   },
   {
@@ -3103,6 +3370,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Misleading advertising can have **a negative influence** on consumers.",
     meaning: "",
     article: "A/AN",
+    nounForm: "influence",
     note: "",
     head: "influence",
   },
@@ -3115,6 +3383,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Culture** shapes people's values and beliefs.",
     meaning: "",
     article: "Ø",
+    nounForm: "culture",
     note: "",
   },
   {
@@ -3127,6 +3396,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Studying **history** helps individuals understand contemporary society.",
     meaning: "",
     article: "Ø",
+    nounForm: "history",
     note: "",
   },
   {
@@ -3138,6 +3408,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Tourism** creates employment opportunities for local residents.",
     meaning: "",
     article: "Ø",
+    nounForm: "tourism",
     note: "",
   },
   {
@@ -3149,6 +3420,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**Globalisation** facilitates cultural exchange.",
     meaning: "",
     article: "Ø",
+    nounForm: "globalisation",
     note: "",
   },
   {
@@ -3161,6 +3433,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Governments should take measures to preserve **cultural heritage**.",
     meaning: "",
     article: "Ø",
+    nounForm: "heritage",
     note: "",
     head: "heritage",
   },
@@ -3168,12 +3441,13 @@ const ANNIE_WRITING_QUESTIONS = [
     id: 255,
     group: "Culture",
     vi: "Kinh phí công dành cho **các ngành nghệ thuật** có thể làm phong phú đời sống văn hóa.",
-    lemma: "arts",
+    lemma: "art",
     type: "C",
     answer: "Public funding for **the arts** can enrich cultural life.",
     meaning: "",
     article: "THE",
-    note: "The arts là cụm số nhiều chỉ các lĩnh vực nghệ thuật. Trong cách dùng này, arts là các ngành; art khi nói về nghệ thuật nói chung thường không đếm được.",
+    nounForm: "arts",
+    note: "The arts chỉ các ngành nghệ thuật. Art chuyển thành arts.",
   },
   {
     id: 256,
@@ -3185,6 +3459,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "**The tourism industry** contributes significantly to economic growth.",
     meaning: "",
     article: "THE",
+    nounForm: "industry",
     note: "",
     head: "industry",
   },
@@ -3198,6 +3473,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Preserving **a cultural tradition** can strengthen community bonds.",
     meaning: "",
     article: "A/AN",
+    nounForm: "tradition",
     note: "",
     head: "tradition",
   },
@@ -3211,6 +3487,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Learning local history helps children develop **a strong cultural identity**.",
     meaning: "",
     article: "A/AN",
+    nounForm: "identity",
     note: "",
     head: "identity",
   },
@@ -3223,6 +3500,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Young people should learn how to manage **money** responsibly.",
     meaning: "",
     article: "Ø",
+    nounForm: "money",
     note: "",
   },
   {
@@ -3235,6 +3513,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Education can improve individuals' ability to accumulate **wealth**.",
     meaning: "",
     article: "Ø",
+    nounForm: "wealth",
     note: "",
   },
   {
@@ -3246,6 +3525,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Schools should teach **financial literacy**.",
     meaning: "",
     article: "Ø",
+    nounForm: "literacy",
     note: "",
     head: "literacy",
   },
@@ -3258,6 +3538,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Saving money can help individuals achieve **financial security**.",
     meaning: "",
     article: "Ø",
+    nounForm: "security",
     note: "",
     head: "security",
   },
@@ -3270,6 +3551,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Households can reduce unnecessary **expenditure**.",
     meaning: "",
     article: "Ø",
+    nounForm: "expenditure",
     note: "",
   },
   {
@@ -3281,6 +3563,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "Inflation can increase **the cost of living**.",
     meaning: "",
     article: "THE",
+    nounForm: "cost",
     note: "",
     head: "cost",
   },
@@ -3294,6 +3577,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Effective regulations help maintain stability in **the financial system**.",
     meaning: "",
     article: "THE",
+    nounForm: "system",
     note: "",
     head: "system",
   },
@@ -3306,6 +3590,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**A stable income** allows individuals to plan for their future.",
     meaning: "",
     article: "A/AN",
+    nounForm: "income",
     note: "",
     head: "income",
   },
@@ -3319,6 +3604,7 @@ const ANNIE_WRITING_QUESTIONS = [
       "Higher education can be regarded as **an investment** in one's future.",
     meaning: "",
     article: "A/AN",
+    nounForm: "investment",
     note: "",
   },
   {
@@ -3330,6 +3616,7 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "High tuition fees can place **a financial burden** on families.",
     meaning: "",
     article: "A/AN",
+    nounForm: "burden",
     note: "",
     head: "burden",
   },
@@ -3342,7 +3629,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "**An advertisement** can influence consumers.",
     meaning: "Một quảng cáo cụ thể",
     article: "A/AN",
-    note: "Advertising chỉ hoạt động quảng cáo và không đếm được.",
+    nounForm: "advertisement",
+    note: "An advertisement chỉ một quảng cáo riêng lẻ. Advertising chỉ hoạt động quảng cáo.",
   },
   {
     id: 270,
@@ -3353,7 +3641,8 @@ const ANNIE_WRITING_QUESTIONS = [
     answer: "A bicycle is **a popular means of transport**.",
     meaning: "Một phương tiện",
     article: "A/AN",
-    note: "Means là danh từ đếm được có dạng số ít và số nhiều giống nhau: a means, two means. Transport thường không đếm được; danh từ chính là means.",
+    nounForm: "means",
+    note: "Means giữ nguyên ở cả số ít và số nhiều. A means of transport chỉ một phương tiện giao thông.",
     head: "means",
   },
 ];

@@ -6,49 +6,89 @@
   const root = document.getElementById("page-writing");
   const $ = (id) => root.querySelector("#wl-" + id);
 
-  const TYPES = {
-    C: {
-      name: "Đếm được",
-      english: "Countable",
-      symbol: "C",
-      detail: "Dùng được ở dạng số ít hoặc số nhiều",
-    },
-    U: {
-      name: "Không đếm được",
-      english: "Uncountable",
-      symbol: "U",
-      detail: "Không dùng a/an hoặc dạng số nhiều ở đây.",
-    },
-  };
+  // Each question has two contextual choices: article and written noun form.
+  const ARTICLE_OPTIONS = [
+    ["A/AN", "a / an"],
+    ["THE", "the"],
+    ["Ø", "Không mạo từ"],
+  ];
 
-  // Giữ nguyên khóa lưu trữ để không làm mất tiến độ của học viên cũ.
+  const FORM_OPTIONS = [
+    ["base", "Giữ nguyên"],
+    ["plural", "Thêm -s/-es hoặc đổi dạng số nhiều"],
+  ];
+
+  // Keep existing progress storage and question IDs.
   const KEY = "annie-ielts-nouns-v1";
-  const CLASSIFICATION_VERSION = 2;
+  const CLASSIFICATION_VERSION = 3;
   const GROUPING_VERSION = 1;
 
-  function expectedChoice(q) {
-    return q.quiz ? q.quiz.correct : q.type;
+  function targetHead(q) {
+    return q.head || q.lemma;
   }
 
-  function answerLabel(q) {
-    return q.quiz ? q.quiz.label : TYPES[q.type].name;
+  function normalizedArticle(article) {
+    // A possessive (their, the household's) excludes an article for this noun.
+    return article === "A/AN" || article === "THE" ? article : "Ø";
   }
 
-  function optionsFor(q) {
-    return q.quiz
-      ? q.quiz.options.map((option, i) => [
-          option.id,
-          {
-            name: option.label,
-            detail: option.detail,
-            symbol: String.fromCharCode(65 + i),
-          },
-        ])
-      : Object.entries(TYPES);
+  function getNounForm(q) {
+    if (q.nounForm) return q.nounForm;
+    // Compatibility when a browser still has an older cached question bank.
+    const head = targetHead(q);
+    const highlight = (
+      q.answer.match(/\*\*(.*?)\*\*/)?.[1] || ""
+    ).toLowerCase();
+    const words = highlight.match(/[a-z]+/g) || [];
+    const base = head.toLowerCase();
+
+    if (head.includes(" ") || words.includes(base)) return head;
+    const candidates = [
+      base === "child" ? "children" : "",
+      base + "s",
+      base + "es",
+      base.endsWith("y") ? base.slice(0, -1) + "ies" : "",
+    ];
+    return candidates.find((word) => word && words.includes(word)) || head;
+  }
+
+  function grammarAnswers(q) {
+    const main = { article: q.article, nounForm: getNounForm(q) };
+    return [main, ...(q.grammarAlternatives || [])].map((item) => ({
+      article: normalizedArticle(item.article),
+      rawArticle: item.article,
+      nounForm: item.nounForm,
+      form:
+        item.nounForm.toLowerCase() === targetHead(q).toLowerCase()
+          ? "base"
+          : "plural",
+    }));
+  }
+
+  function hasBothChoices(a) {
+    return (
+      ARTICLE_OPTIONS.some(([id]) => id === a.articleChoice) &&
+      FORM_OPTIONS.some(([id]) => id === a.formChoice)
+    );
+  }
+
+  function matchingAnswer(q, a) {
+    if (!q || !a || !hasBothChoices(a)) return null;
+    return (
+      grammarAnswers(q).find(
+        (answer) =>
+          answer.article === a.articleChoice && answer.form === a.formChoice,
+      ) || null
+    );
   }
 
   function isCorrect(q, a) {
-    return a.choice === expectedChoice(q);
+    return Boolean(matchingAnswer(q, a));
+  }
+
+  function answerLabel(q) {
+    const main = grammarAnswers(q)[0];
+    return articleLabel(main.rawArticle) + "; dạng danh từ: " + main.nounForm;
   }
 
   // ==============================
@@ -125,32 +165,28 @@
   let state = saved.state;
   let timer;
 
-  // Những câu được đổi cách chấm cần được làm lại bước 1.
-  // Không xoá bản dịch, đánh giá bản dịch, ID câu hay tiến độ tổng.
+  // The old C/U score is not a score for the new exercise. Keep completed
+  // translations, drafts and review flags, but ask the new grammar questions
+  // when the learner next encounters an old attempt.
   if (saved.classificationVersion !== CLASSIFICATION_VERSION) {
-    const revisedIds = new Set([
-      46, 48, 99, 101, 103, 119, 131, 142, 156, 157, 171, 173, 193, 214, 244,
-      245,
-    ]);
-    for (const [id, r] of Object.entries(records)) {
-      if (
-        r &&
-        revisedIds.has(Number(id)) &&
-        typeof r.typeCorrect === "boolean"
-      ) {
-        r.typeCorrect = null;
-        r.typePending = true;
-      }
+    for (const r of Object.values(records)) {
+      if (!r || typeof r !== "object") continue;
+      r.legacyReview = Boolean(
+        r.legacyReview || r.typePending || r.typeCorrect === false,
+      );
+      r.grammarCorrect = null;
+      delete r.typeCorrect;
+      delete r.typePending;
     }
+
     if (state?.attempts) {
-      for (const [id, attempt] of Object.entries(state.attempts)) {
-        if (!attempt) continue;
-        if (revisedIds.has(Number(id)) || attempt.choice === "X") {
-          attempt.choice = null;
-          attempt.checked = false;
-          attempt.checking = false;
-          attempt.reviewText = null;
-        }
+      for (const attempt of Object.values(state.attempts)) {
+        if (!attempt || typeof attempt !== "object") continue;
+        delete attempt.choice;
+        attempt.articleChoice = null;
+        attempt.formChoice = null;
+        attempt.checked = false;
+        attempt.checking = false;
       }
     }
   }
@@ -173,7 +209,7 @@
     const r = records[id];
 
     return (
-      r && (r.typePending || r.typeCorrect === false || r.self === "review")
+      r && (r.legacyReview || r.grammarCorrect === false || r.self === "review")
     );
   }
 
@@ -243,7 +279,7 @@
   // trong lúc đang gọi API.
 
   for (const attempt of Object.values(state.attempts)) {
-    attempt.checking = false;
+    if (attempt) attempt.checking = false;
   }
   persist();
 
@@ -257,7 +293,8 @@
     return q
       ? state.attempts[q.id] ||
           (state.attempts[q.id] = {
-            choice: null,
+            articleChoice: null,
+            formChoice: null,
             checked: false,
             draft: "",
             revealed: false,
@@ -282,7 +319,12 @@
 Hãy nhận xét bản dịch tiếng Anh của học viên dựa trên thông tin sau:
 
 - Câu gốc tiếng Việt: "${q.vi.replace(/\*\*/g, "")}"
-- Từ khóa trọng tâm: "${q.lemma}" (Cách dùng cần luyện: ${answerLabel(q)}, Mạo từ/từ hạn định trong mẫu: ${q.article})
+- Từ khóa trọng tâm: "${q.lemma}" (Cách viết trong mẫu: ${answerLabel(q)}; các cách dùng thay thế hợp lệ: ${
+      grammarAnswers(q)
+        .slice(1)
+        .map((x) => articleLabel(x.rawArticle) + " + " + x.nounForm)
+        .join("; ") || "không liệt kê"
+    })
 - Đáp án mẫu tham khảo: "${q.answer.replace(/\*\*/g, "")}"
 - Câu dịch của học viên: "${draft}"
 
@@ -291,7 +333,7 @@ Xưng hô tôi và bạn
 Đừng dùng dấu * ở câu trả lời
 Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý dưới đây:
 1. Đánh giá chung: Đạt / Gần đạt / Cần sửa (chấp nhận các cách diễn đạt tự nhiên khác miễn đúng ngữ pháp và sát nghĩa).
-2. Kiểm tra danh từ & mạo từ: Học viên đã chia đúng dạng danh từ (${answerLabel(q)}) và mạo từ của từ "${q.lemma}" chưa?
+2. Kiểm tra mạo từ và dạng danh từ của "${q.lemma}". Tham khảo cách viết trong mẫu, nhưng chấp nhận các cách diễn đạt khác đúng ngữ pháp và sát nghĩa.
 3. Góp ý sửa lỗi (nếu có): Chỉ ra lỗi ngữ pháp/từ vựng và viết lại 1 câu gợi ý tự nhiên hơn dựa trên chính câu của học viên.`;
 
     const controller = new AbortController();
@@ -382,7 +424,7 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
   function updateStats() {
     const checked = Object.values(records).filter(
-      (r) => typeof r.typeCorrect === "boolean",
+      (r) => typeof r?.grammarCorrect === "boolean",
     );
 
     const done = Object.values(records).filter((r) => r.self);
@@ -401,7 +443,8 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
     $("type-accuracy").textContent = checked.length
       ? Math.round(
-          (100 * checked.filter((r) => r.typeCorrect).length) / checked.length,
+          (100 * checked.filter((r) => r.grammarCorrect).length) /
+            checked.length,
         ) + "%"
       : "—";
 
@@ -435,7 +478,8 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
   function setRecord(q, a) {
     records[q.id] = {
-      typeCorrect: isCorrect(q, a),
+      grammarCorrect: isCorrect(q, a),
+      legacyReview: false,
       self: a.self || records[q.id]?.self || null,
     };
 
@@ -467,13 +511,41 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
   }
 
   function articleLabel(x) {
-    return x === "Ø"
-      ? "Ø · Không dùng a/an/the"
-      : x === "A/AN"
-        ? "A / AN"
-        : x === "THE"
-          ? "THE"
-          : x;
+    if (x === "A/AN") return "a/an";
+    if (x === "THE") return "the";
+    if (x && x !== "Ø") return "Không mạo từ (" + x + ")";
+    return "Không mạo từ";
+  }
+
+  function renderChoices(options, kind, selectedValue, correctValue, checked) {
+    return options
+      .map(([value, label]) => {
+        const cls = checked
+          ? value === correctValue
+            ? "correct"
+            : value === selectedValue
+              ? "wrong"
+              : ""
+          : value === selectedValue
+            ? "selected"
+            : "";
+        return (
+          '<button type="button" class="choice grammar-choice ' +
+          cls +
+          '" data-grammar="' +
+          esc(kind) +
+          '" data-choice="' +
+          esc(value) +
+          '" aria-pressed="' +
+          (value === selectedValue) +
+          '" ' +
+          (checked ? "disabled" : "") +
+          '><span class="choice-name">' +
+          esc(label) +
+          "</span></button>"
+        );
+      })
+      .join("");
   }
 
   // ==============================
@@ -525,12 +597,12 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         (!len ? "Chưa có câu cần ôn" : "Đã đến cuối bộ câu") +
         "</h3><p>" +
         (!len
-          ? "Các câu nhận diện sai, cần luyện dịch lại hoặc có quy tắc mới sẽ xuất hiện ở đây."
+          ? "Các câu chọn sai mạo từ hoặc dạng danh từ, hay cần luyện dịch lại sẽ xuất hiện ở đây."
           : "Bạn đã hoàn thành " +
             done +
             " / " +
             len +
-            " câu.<br>Nhận diện đúng: " +
+            " câu.<br>Chọn đúng cả hai: " +
             correct +
             " / " +
             classified +
@@ -556,79 +628,75 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       return;
     }
 
-    const correct = isCorrect(current, a);
-    const correctName = answerLabel(current);
-    const targetHead = current.head || current.lemma;
-    const targetForm = current.answer.match(/\*\*(.*?)\*\*/)?.[1] || targetHead;
-    const choices = optionsFor(current)
-      .map(
-        ([v, t]) =>
-          '<button type="button" class="choice ' +
-          (a.checked
-            ? v === expectedChoice(current)
-              ? "correct"
-              : v === a.choice
-                ? "wrong"
-                : ""
-            : a.choice === v
-              ? "selected"
-              : "") +
-          '" data-choice="' +
-          v +
-          '" aria-pressed="' +
-          (a.choice === v) +
-          '" ' +
-          (a.checked ? "disabled" : "") +
-          '><span class="symbol">' +
-          esc(t.symbol) +
-          '</span><span><span class="choice-name">' +
-          esc(t.name) +
-          "</span><small>" +
-          esc(t.english ? t.english + " · " + t.detail : t.detail) +
-          "</small></span></button>",
-      )
-      .join("");
+    const modelGrammar = grammarAnswers(current)[0];
+    const matchedGrammar = matchingAnswer(current, a);
+    const correct = Boolean(matchedGrammar);
+    // For a valid alternative, show the learner's own correct pair in green.
+    const highlightedGrammar = matchedGrammar || modelGrammar;
+    const head = targetHead(current);
+    const targetForm =
+      current.answer.match(/\*\*(.*?)\*\*/)?.[1] || modelGrammar.nounForm;
 
-    const explanation =
-      current.note ||
-      (current.meaning ? current.meaning.replace(/[.!]$/, "") + ". " : "") +
-        (current.type === "C"
-          ? "Trong nghĩa này, " +
-            targetHead +
-            " là danh từ đếm được; có thể dùng dạng số ít hoặc số nhiều."
-          : "Trong nghĩa này, " +
-            targetHead +
-            " là danh từ không đếm được; không dùng a/an trực tiếp hoặc thêm -s để đếm.");
+    const articleChoices = renderChoices(
+      ARTICLE_OPTIONS,
+      "article",
+      a.articleChoice,
+      highlightedGrammar.article,
+      a.checked,
+    );
+    const formChoices = renderChoices(
+      FORM_OPTIONS,
+      "form",
+      a.formChoice,
+      highlightedGrammar.form,
+      a.checked,
+    );
 
     const target =
       '<p class="target-word"> <strong>' +
       esc(current.lemma) +
       "</strong>" +
-      (targetHead !== current.lemma
-        ? " <span>(danh từ chính: <strong>" +
-          esc(targetHead) +
-          "</strong>)</span>"
+      (head !== current.lemma
+        ? " <span>(danh từ chính: <strong>" + esc(head) + "</strong>)</span>"
         : "") +
       "</p>";
 
-    const stepPrompt = current.quiz
-      ? "<div><h3>Chọn cách dùng đúng</h3><p>" +
-        esc(current.quiz.prompt) +
-        "</p></div>"
-      : "<div><h3>Danh từ này có đếm được không?</h3><p>Xét theo nghĩa trong câu.</p></div>";
+    const grammarPrompt =
+      '<div class="grammar-question"><h4 id="wl-article-heading">Mạo từ</h4>' +
+      '<div class="choices grammar-choices article-choices" role="group" aria-labelledby="wl-article-heading">' +
+      articleChoices +
+      "</div></div>" +
+      '<div class="grammar-question"><h4 id="wl-form-heading">Dạng của <strong>' +
+      esc(head) +
+      "</strong></h4>" +
+      '<div class="choices grammar-choices noun-form-choices" role="group" aria-labelledby="wl-form-heading">' +
+      formChoices +
+      "</div></div>";
 
     const feedback = a.checked
       ? '<div class="feedback ' +
         (correct ? "" : "wrong") +
-        '" role="status"><div class="feedback-head"><span>' +
-        (correct ? "✓ Chính xác! · " : "Đáp án: ") +
-        esc(correctName) +
-        "</span>" +
-        '</div><p>Dạng trong câu mẫu: <span class="word">' +
-        esc(targetForm) +
-        "</span></p><p>" +
-        esc(explanation) +
-        "</p></div>"
+        '" role="status">' +
+        '<div class="feedback-head"><span>' +
+        (correct
+          ? matchedGrammar === null ||
+            (matchedGrammar.article === modelGrammar.article &&
+              matchedGrammar.form === modelGrammar.form)
+            ? "✓ Chính xác!"
+            : "✓ Cách dùng này cũng đúng!"
+          : "Cách dùng trong câu mẫu") +
+        "</span></div><p>Mạo từ: <strong>" +
+        esc(articleLabel(modelGrammar.rawArticle)) +
+        '</strong> · Dạng danh từ: <span class="word">' +
+        esc(modelGrammar.nounForm) +
+        "</span></p>" +
+        (targetForm.toLowerCase() !== modelGrammar.nounForm.toLowerCase()
+          ? '<p>Cụm trong mẫu: <span class="word">' +
+            esc(targetForm) +
+            "</span></p>"
+          : "") +
+        (current.note ? "<p>" + esc(current.note) + "</p>" : "") +
+        "</div>"
       : "";
 
     // ==============================
@@ -663,9 +731,9 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         '</div><div class="model-sentence">' +
         rich(current.answer) +
         '</div><span class="article">' +
-        esc("Mạo từ / từ hạn định: " + articleLabel(current.article)) +
+        esc("Mạo từ: " + articleLabel(modelGrammar.rawArticle)) +
         '</span><span class="article">' +
-        esc(correctName) +
+        esc("Dạng danh từ: " + modelGrammar.nounForm) +
         "</span>" +
         (reviewBox ||
           "<p>" +
@@ -699,16 +767,13 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       '</div><section class="step">' +
       '<div class="step-heading">' +
       '<div class="step-badge">1</div>' +
-      stepPrompt +
-      '</div><div class="choices' +
-      (current.quiz ? " usage-choices" : "") +
-      '" role="group" aria-label="Các lựa chọn">' +
-      choices +
+      "<div><h3>Chọn mạo từ và dạng danh từ</h3><p>Dựa vào ngữ cảnh của câu tiếng Việt.</p></div>" +
       "</div>" +
+      grammarPrompt +
       (!a.checked
         ? '<div class="actions">' +
           '<button class="primary" id="wl-check-type" ' +
-          (!a.choice ? "disabled" : "") +
+          (!hasBothChoices(a) ? "disabled" : "") +
           ">Kiểm tra đáp án</button></div>"
         : "") +
       feedback +
@@ -755,21 +820,29 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
     // EVENT HANDLERS
     // ==============================
 
-    root.querySelectorAll("[data-choice]").forEach(
-      (btn) =>
-        (btn.onclick = () => {
-          a.choice = btn.dataset.choice;
+    root.querySelectorAll("[data-grammar][data-choice]").forEach((btn) => {
+      btn.onclick = () => {
+        if (a.checked) return;
 
-          persist();
-          render();
+        const choice = btn.dataset.choice;
+        const kind = btn.dataset.grammar;
+        if (kind === "article") a.articleChoice = choice;
+        if (kind === "form") a.formChoice = choice;
 
-          root.querySelector('[data-choice="' + a.choice + '"]')?.focus();
-        }),
-    );
+        persist();
+        render();
+
+        root
+          .querySelector(
+            '[data-grammar="' + kind + '"][data-choice="' + choice + '"]',
+          )
+          ?.focus({ preventScroll: true });
+      };
+    });
 
     if ($("check-type")) {
       $("check-type").onclick = () => {
-        if (!a.choice) return;
+        if (!hasBothChoices(a)) return;
 
         a.checked = true;
 

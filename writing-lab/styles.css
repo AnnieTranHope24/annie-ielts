@@ -868,3 +868,55 @@
     transition: none !important;
   }
 }
+
+/* Contextual article and noun-form choices. */
+#page-writing .grammar-question + .grammar-question {
+  margin-top: 16px;
+}
+#page-writing .grammar-question h4 {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+#page-writing .grammar-question h4 strong {
+  color: var(--teal);
+}
+#page-writing .choices.grammar-choices.article-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#page-writing .choices.grammar-choices.noun-form-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#page-writing .grammar-choices .grammar-choice {
+  min-height: 46px;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+#page-writing .grammar-choices .choice-name {
+  font-size: 14px;
+}
+#page-writing .grammar-choices .grammar-choice.selected {
+  background: #fff;
+  border-color: var(--teal);
+  color: var(--teal);
+}
+#page-writing .grammar-choices .grammar-choice:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  #page-writing .grammar-choices {
+    gap: 7px;
+  }
+  #page-writing .grammar-choices .grammar-choice {
+    padding: 8px 5px;
+    min-height: 46px;
+  }
+  #page-writing .grammar-choices .choice-name {
+    font-size: 12px;
+  }
+}

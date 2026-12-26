@@ -15,7 +15,7 @@
 
   const FORM_OPTIONS = [
     ["base", "Giữ nguyên"],
-    ["plural", "Thêm -s/-es hoặc đổi dạng số nhiều"],
+    ["plural", "Thêm -s/-es"],
   ];
 
   // Keep existing progress storage and question IDs.
@@ -433,6 +433,18 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
     $("completed").textContent = done.length + "/" + QUESTIONS.length;
 
+    // The catalogue card mirrors the same saved lesson progress.
+    const cardProgress = $("nouns-card-progress");
+    const cardMeter = $("nouns-card-meter");
+    if (cardProgress) {
+      cardProgress.textContent =
+        done.length + "/" + QUESTIONS.length + " đã luyện";
+    }
+    if (cardMeter) {
+      cardMeter.style.width =
+        (QUESTIONS.length ? (done.length / QUESTIONS.length) * 100 : 0) + "%";
+    }
+
     $("overall-meter").style.width =
       (done.length / QUESTIONS.length) * 100 + "%";
 
@@ -562,21 +574,27 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
 
     const done = Object.values(state.attempts).filter((x) => x.self).length;
 
-    $("total-pill").textContent = QUESTIONS.length + " câu luyện";
-
-    $("session-label").textContent =
-      state.group === "all"
-        ? "Luyện tổng hợp"
+    // Hiển thị chủ đề thực tế của câu, không lặp lại bộ câu trong dropdown.
+    $("session-label").textContent = current
+      ? current.group
+      : state.group === "all"
+        ? "Tất cả câu hỏi"
         : state.group === "review"
-          ? "Ôn lại câu cần luyện"
+          ? "Ôn lại"
           : state.group;
 
     $("position").textContent = current
       ? "Câu " + (state.index + 1) + " / " + len
       : done + " / " + len + " đã hoàn thành";
 
-    $("session-meter").style.width =
-      (len ? ((current ? state.index : len) / len) * 100 : 0) + "%";
+    const sessionProgress = len
+      ? ((current ? state.index : len) / len) * 100
+      : 0;
+    $("session-meter").style.width = sessionProgress + "%";
+    $("session-meter").parentElement.setAttribute(
+      "aria-valuenow",
+      Math.round(sessionProgress),
+    );
 
     $("nav").hidden = !current;
 
@@ -645,7 +663,12 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       a.checked,
     );
     const formChoices = renderChoices(
-      FORM_OPTIONS,
+      head === "child"
+        ? [
+            ["base", "Giữ nguyên"],
+            ["plural", "Đổi thành children"],
+          ]
+        : FORM_OPTIONS,
       "form",
       a.formChoice,
       highlightedGrammar.form,
@@ -666,36 +689,58 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
       '<div class="choices grammar-choices article-choices" role="group" aria-labelledby="wl-article-heading">' +
       articleChoices +
       "</div></div>" +
-      '<div class="grammar-question"><h4 id="wl-form-heading">Dạng của <strong>' +
-      esc(head) +
-      "</strong></h4>" +
+      '<div class="grammar-question"><h4 id="wl-form-heading">Dạng danh từ</h4>' +
       '<div class="choices grammar-choices noun-form-choices" role="group" aria-labelledby="wl-form-heading">' +
       formChoices +
       "</div></div>";
 
+    const sameAsModel =
+      matchedGrammar &&
+      matchedGrammar.article === modelGrammar.article &&
+      matchedGrammar.form === modelGrammar.form;
+    const pickedArticle = articleLabel(a.articleChoice);
+    const pickedForm =
+      a.formChoice === "base"
+        ? "Giữ nguyên"
+        : head === "child"
+          ? "children"
+          : "Thêm -s/-es";
     const feedback = a.checked
       ? '<div class="feedback ' +
         (correct ? "" : "wrong") +
-        '" role="status">' +
-        '<div class="feedback-head"><span>' +
+        '" id="wl-feedback" role="status">' +
+        '<div class="feedback-head">' +
         (correct
-          ? matchedGrammar === null ||
-            (matchedGrammar.article === modelGrammar.article &&
-              matchedGrammar.form === modelGrammar.form)
+          ? sameAsModel
             ? "✓ Chính xác!"
             : "✓ Cách dùng này cũng đúng!"
-          : "Cách dùng trong câu mẫu") +
-        "</span></div><p>Mạo từ: <strong>" +
-        esc(articleLabel(modelGrammar.rawArticle)) +
-        '</strong> · Dạng danh từ: <span class="word">' +
-        esc(modelGrammar.nounForm) +
-        "</span></p>" +
-        (targetForm.toLowerCase() !== modelGrammar.nounForm.toLowerCase()
-          ? '<p>Cụm trong mẫu: <span class="word">' +
-            esc(targetForm) +
-            "</span></p>"
+          : "Chưa đúng") +
+        "</div>" +
+        (!correct
+          ? "<p>Bạn chọn: " + esc(pickedArticle + " · " + pickedForm) + "</p>"
           : "") +
-        (current.note ? "<p>" + esc(current.note) + "</p>" : "") +
+        (correct && !sameAsModel
+          ? "<p>Đáp án của bạn: <strong>" +
+            esc(
+              articleLabel(matchedGrammar.rawArticle) +
+                " · " +
+                matchedGrammar.nounForm,
+            ) +
+            "</strong></p>"
+          : "") +
+        "<p>" +
+        (sameAsModel ? "" : "Câu mẫu: ") +
+        "<strong>" +
+        esc(
+          articleLabel(modelGrammar.rawArticle) + " · " + modelGrammar.nounForm,
+        ) +
+        "</strong></p>" +
+        (targetForm.toLowerCase() !== modelGrammar.nounForm.toLowerCase()
+          ? '<p class="grammar-example">' + esc(targetForm) + "</p>"
+          : "") +
+        (current.note
+          ? '<p class="grammar-note">' + esc(current.note) + "</p>"
+          : "") +
         "</div>"
       : "";
 
@@ -726,24 +771,15 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
     }
 
     const model = a.revealed
-      ? '<div class="model"><div class="model-label">Đáp án mẫu ' +
-        (exact ? "· Trùng khớp ✓" : "") +
+      ? '<div class="model"><div class="model-label">Đáp án mẫu' +
+        (exact ? " · Trùng khớp ✓" : "") +
         '</div><div class="model-sentence">' +
         rich(current.answer) +
-        '</div><span class="article">' +
-        esc("Mạo từ: " + articleLabel(modelGrammar.rawArticle)) +
-        '</span><span class="article">' +
-        esc("Dạng danh từ: " + modelGrammar.nounForm) +
-        "</span>" +
+        "</div>" +
         (reviewBox ||
-          "<p>" +
-            (exact
-              ? "Câu của bạn khớp với đáp án mẫu."
-              : "Có thể có nhiều bản dịch đúng. Hãy kiểm tra ngữ pháp, nghĩa, mạo từ và dạng danh từ của câu bạn viết.") +
-            "</p>") +
+          (!exact ? "<p>Đối chiếu bản dịch của bạn với câu mẫu.</p>" : "")) +
         '</div><div class="assessment">' +
-        "<span>Bạn tự đánh giá bản dịch:</span>" +
-        '<div class="assess-buttons">' +
+        '<span>Tự đánh giá</span><div class="assess-buttons">' +
         '<button class="secondary ' +
         (a.self === "correct" ? "selected" : "") +
         '" data-self="correct">✓ Đúng / tương đương</button>' +
@@ -753,68 +789,45 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         "</div></div>"
       : "";
 
+    // Keep the Vietnamese prompt and both choices in their original positions.
+    // Below the checked choices, reveal the result and a full-width translation field.
     $("exercise").innerHTML =
       '<article class="exercise-card">' +
-      '<div class="prompt">' +
-      '<div class="eyebrow">' +
-      '<span class="flag">VI</span>' +
-      '<span style="margin-left:auto;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none">' +
-      esc(current.group) +
-      '</span></div><p class="sentence">' +
+      '<div class="prompt"><p class="sentence" id="wl-source-sentence">' +
       rich(current.vi) +
       "</p>" +
       target +
-      '</div><section class="step">' +
-      '<div class="step-heading">' +
-      '<div class="step-badge">1</div>' +
-      "<div><h3>Chọn mạo từ và dạng danh từ</h3><p>Dựa vào ngữ cảnh của câu tiếng Việt.</p></div>" +
       "</div>" +
+      '<section class="step grammar-step' +
+      (a.checked ? " checked" : "") +
+      '" aria-label="Mạo từ và dạng danh từ">' +
       grammarPrompt +
       (!a.checked
-        ? '<div class="actions">' +
-          '<button class="primary" id="wl-check-type" ' +
+        ? '<div class="actions"><button class="primary" id="wl-check-type" ' +
           (!hasBothChoices(a) ? "disabled" : "") +
           ">Kiểm tra đáp án</button></div>"
-        : "") +
-      feedback +
-      '</section><section class="step ' +
-      (!a.checked ? "locked" : "") +
-      '"><div class="step-heading">' +
-      '<div class="step-badge">2</div>' +
-      "<div><h3>Dịch câu sang tiếng Anh</h3><p>" +
-      (a.checked ? "" : "Hoàn thành bước 1 để mở phần dịch câu.") +
-      "</p></div>" +
-      (!a.checked ? '<div class="locked-label">🔒 Chưa mở</div>' : "") +
-      "</div>" +
+        : '<div class="grammar-result">' + feedback + "</div>") +
+      "</section>" +
       (a.checked
-        ? '<div class="translation-editor" id="wl-translation-editor">' +
-          '<div class="translation-source">' +
-          '<div class="textarea-label"><span>VI</span></div>' +
-          '<div class="translation-source-card">' +
-          '<p class="translation-sentence" id="wl-source-sentence">' +
-          rich(current.vi) +
-          "</p>" +
-          target +
-          "</div></div>" +
+        ? '<section class="step translation-step">' +
+          '<div class="translation-editor" id="wl-translation-editor">' +
           '<div class="translation-entry">' +
-          '<label class="textarea-label" for="wl-translation">' +
-          "<span>EN</span>" +
-          "</label>" +
+          '<label class="translation-heading" for="wl-translation">Dịch sang tiếng Anh</label>' +
           '<textarea id="wl-translation" aria-describedby="wl-source-sentence" placeholder="Write your English sentence here…" ' +
           (a.revealed ? "readonly" : "") +
           ">" +
           esc(a.draft) +
           "</textarea>" +
           (!a.revealed
-            ? '<div class="actions">' +
-              '<button class="primary" id="wl-check-translation" ' +
+            ? '<div class="actions"><button class="primary" id="wl-check-translation" ' +
               (!a.draft.trim() ? "disabled" : "") +
               ">Kiểm tra</button></div>"
             : "") +
           "</div></div>" +
-          model
+          model +
+          "</section>"
         : "") +
-      "</section></article>";
+      "</article>";
 
     // ==============================
     // EVENT HANDLERS
@@ -849,17 +862,18 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
         setRecord(current, a);
         render();
 
-        // Hiện cả câu gốc và ô nhập cùng lúc. Trên điện thoại, không tự mở
-        // bàn phím ảo để học sinh đọc câu gốc trước khi bắt đầu gõ.
+        // Không cuộn về đầu bài hoặc đổi bố cục sau khi kiểm tra.
+        // Desktop: đưa ô nhập vào tầm nhìn nếu cần; mobile giữ nguyên vị trí
+        // để học sinh đọc kết quả trước, không tự bật bàn phím ảo.
         if (innerWidth > 650 && !matchMedia("(pointer: coarse)").matches) {
           $("translation")?.focus({ preventScroll: true });
+          $("translation-editor")?.scrollIntoView({
+            block: "nearest",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          });
         }
-        $("translation-editor")?.scrollIntoView({
-          block: "nearest",
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "auto"
-            : "smooth",
-        });
       };
     }
 

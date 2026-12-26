@@ -8,7 +8,9 @@
       :root {
         --navy: #242424;
         --teal: #b42332;
-        --mint: var(--bg);
+        --mint: var(
+          --bg
+        ); /* Match the page background across all neutral surfaces */
         --bg: #fcfaf9;
         --ink: #242424;
         --muted: #71686b;
@@ -423,10 +425,7 @@
         color: var(--teal);
       }
       .nav-link.active {
-        text-decoration: underline;
-        text-decoration-color: var(--teal);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 6px;
+        text-decoration: none;
       }
       .site-page[hidden] {
         display: none !important;
@@ -1452,7 +1451,8 @@
       .available-classes {
         margin: 8px 0 42px;
       }
-      .available-classes h2 {
+      .available-classes h2,
+      .gallery-heading h3 {
         color: var(--navy);
         font-size: clamp(23px, 3vw, 30px);
         margin: 9px 0 8px;
@@ -1885,7 +1885,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="./writing-lab/styles.css?v=4" />
+    <link rel="stylesheet" href="./writing-lab/styles.css?v=7" />
     <link rel="stylesheet" href="./speaking-lab/styles.css?v=1" />
     <link rel="icon" type="image/png" href="./images/logo.png" />
 
@@ -1931,7 +1931,7 @@
         --wl-rose-border: var(--line);
       }
       #page-writing .prompt {
-        background: #ffffff;
+        background: var(--bg);
       }
 
       #page-writing .translation-source-card {
@@ -1945,10 +1945,7 @@
         padding: 0;
         border-radius: 0;
         font-weight: 750;
-        text-decoration: underline;
-        text-decoration-color: var(--teal);
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
+        text-decoration: none;
       }
       .iconplay:hover,
       .social-links a:hover,
@@ -2056,7 +2053,7 @@
       <div class="wrap">
         <section class="home-hero">
           <div>
-            <div class="eyebrow">Chào mừng đến với ANNIE IELTS</div>
+            <div class="eyebrow">WELCOME TO ANNIE IELTS</div>
             <h1>Học cùng Annie.<br /><em>Chinh phục IELTS.</em></h1>
             <p class="lead">
               Xin chào, mình là <strong>Annie (Ngọc)</strong>! Mình xây dựng
@@ -2086,7 +2083,7 @@
           class="available-classes"
           aria-label="Các lớp đang mở tuyển sinh"
         >
-          <div class="eyebrow">THÔNG TIN TUYỂN SINH</div>
+          <div class="eyebrow">ENROLLMENT</div>
           <h2>Các lớp đang mở tuyển sinh</h2>
           <p class="available-classes-intro"></p>
           <div class="available-classes-content" aria-live="polite">
@@ -2100,7 +2097,7 @@
           </div>
         </section>
         <section class="home-section" id="about">
-          <div class="eyebrow">CÂU CHUYỆN VỀ ANNIE IELTS</div>
+          <div class="eyebrow">ABOUT ANNIE</div>
           <h2>Giới thiệu về Annie</h2>
           <div class="about-grid">
             <article class="about-card">
@@ -2120,9 +2117,7 @@
               </p>
             </article>
             <aside class="info-card">
-              <div class="eyebrow" style="margin-bottom: 17px">
-                Đôi nét về Annie
-              </div>
+              <div class="eyebrow" style="margin-bottom: 17px">AT A GLANCE</div>
               <div class="facts">
                 <div class="fact">
                   <strong>IELTS 8.0</strong
@@ -2139,11 +2134,11 @@
               </div>
             </aside>
           </div>
-          <div class="about-gallery" aria-label="Thư viện ảnh About Me">
+          <div class="about-gallery" aria-label="Bằng cấp của Annie">
             <div class="gallery-heading">
               <div>
-                <div class="eyebrow">NHỮNG KHOẢNH KHẮC ĐÁNG NHỚ</div>
-                <h3>Hành trình của Annie</h3>
+                <div class="eyebrow">QUALIFICATIONS</div>
+                <h3>Bằng cấp</h3>
               </div>
 
               <div class="gallery-actions">
@@ -2169,6 +2164,12 @@
               <div class="gallery-slide">
                 <img src="images/about-4.jpeg" alt="Annie Photo 4" />
               </div>
+              <div class="gallery-slide">
+                <img src="images/about-5.jpeg" alt="Annie Photo 5" />
+              </div>
+              <div class="gallery-slide">
+                <img src="images/about-6.jpeg" alt="Annie Photo 6" />
+              </div>
             </div>
 
             <div class="gallery-dots" id="gallery-dots"></div>
@@ -2178,82 +2179,133 @@
     </section>
     <section id="page-writing" class="site-page" hidden>
       <main class="wrap">
-        <section class="hero writing-hero">
-          <div class="section-label">WRITING LAB</div>
-          <h1>Phòng luyện viết</h1>
-          <p></p>
-        </section>
-        <div class="layout">
-          <aside class="sidebar">
-            <div class="side-title">Bài luyện</div>
-            <div class="side-intro">
-              <h2>Danh từ &amp; mạo từ</h2>
-              <p></p>
-            </div>
-            <div class="filter-panel">
-              <label for="wl-group">Chọn nội dung</label>
-              <select id="wl-group"></select>
-              <!-- Keep the hidden mode field for compatibility with Writing Lab app.js. -->
-              <input type="hidden" id="wl-mode" value="shuffle" />
-              <button class="subtle" id="wl-restart" type="button">
-                <span aria-hidden="true">↻</span> Bắt đầu lại bộ câu
-              </button>
-            </div>
-            <div class="side-stats">
-              <div class="side-title">Tiến độ của bạn</div>
-              <div class="statline">
-                <span>Đã hoàn thành</span><strong id="wl-completed">—</strong>
-              </div>
-              <div
-                class="meter"
-                role="progressbar"
-                aria-label="Tiến độ hoàn thành"
+        <!-- Lesson catalogue. Add more cards and matching lesson views as needed. -->
+        <section
+          id="wl-catalog"
+          class="writing-catalog"
+          aria-labelledby="wl-catalog-title"
+        >
+          <div class="hero writing-hero">
+            <div class="section-label">WRITING LAB</div>
+            <h1 id="wl-catalog-title" tabindex="-1">Phòng luyện viết</h1>
+          </div>
+          <div class="writing-lesson-grid">
+            <button
+              type="button"
+              class="writing-lesson-card"
+              data-go="writing-nouns"
+              aria-labelledby="wl-nouns-card-title wl-nouns-card-action"
+              aria-describedby="wl-nouns-card-progress"
+            >
+              <span class="writing-lesson-name" id="wl-nouns-card-title"
+                >Danh từ &amp; mạo từ</span
               >
-                <div id="wl-overall-meter"></div>
+              <span class="writing-lesson-meta" id="wl-nouns-card-progress"
+                >270 câu luyện</span
+              >
+              <span class="writing-lesson-meter" aria-hidden="true">
+                <span id="wl-nouns-card-meter"></span>
+              </span>
+              <span class="writing-lesson-action" id="wl-nouns-card-action">
+                Vào bài <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          </div>
+        </section>
+        <!-- Each lesson has its own view and hash route. Existing noun progress is unchanged. -->
+        <section
+          class="writing-lesson-view"
+          data-writing-lesson="writing-nouns"
+          aria-labelledby="wl-nouns-title"
+          hidden
+        >
+          <div class="hero writing-hero writing-lesson-hero">
+            <button type="button" class="writing-back" data-go="writing">
+              <span aria-hidden="true">←</span> Phòng luyện viết
+            </button>
+            <h1 id="wl-nouns-title" tabindex="-1">Danh từ &amp; mạo từ</h1>
+          </div>
+          <div class="layout">
+            <aside class="sidebar" aria-label="Chủ đề và tiến độ">
+              <div class="filter-panel">
+                <label for="wl-group">Chủ đề</label>
+                <select id="wl-group"></select>
+                <input type="hidden" id="wl-mode" value="shuffle" />
+                <button class="subtle" id="wl-restart" type="button">
+                  <span aria-hidden="true">↻</span> Luyện lại bộ câu
+                </button>
               </div>
-              <div class="statgrid">
-                <div>
-                  <strong id="wl-type-accuracy">—</strong
-                  ><span>Đúng cả hai</span>
+              <div class="side-stats">
+                <div class="progress-heading">
+                  <h2>Tiến độ</h2>
+                  <button
+                    id="wl-reset-all"
+                    class="text-button"
+                    type="button"
+                    aria-label="Xóa toàn bộ tiến độ"
+                  >
+                    Đặt lại
+                  </button>
                 </div>
-                <div>
-                  <strong id="wl-review-count">0</strong><span>Cần ôn lại</span>
+                <div class="statline">
+                  <strong id="wl-completed">—</strong><span>đã luyện</span>
+                </div>
+                <div
+                  class="meter"
+                  role="progressbar"
+                  aria-label="Tiến độ hoàn thành"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div id="wl-overall-meter"></div>
+                </div>
+                <div class="statgrid">
+                  <div>
+                    <span>Đúng cả hai</span
+                    ><strong id="wl-type-accuracy">—</strong>
+                  </div>
+                  <div>
+                    <span>Cần ôn lại</span>
+                    <button
+                      id="wl-review"
+                      class="review-link"
+                      type="button"
+                      aria-label="Ôn lại các câu cần luyện"
+                    >
+                      <strong id="wl-review-count">0</strong> câu
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <button id="wl-review" class="secondary full" type="button">
-                Ôn câu cần luyện
-              </button>
-              <button id="wl-reset-all" class="text-button" type="button">
-                Xóa toàn bộ tiến độ
-              </button>
-            </div>
-          </aside>
-          <section class="workspace">
-            <div class="workspace-heading">
-              <div>
-                <div class="breadcrumb">GRAMMAR / NOUNS</div>
-                <h2>Mạo từ và dạng danh từ</h2>
-                <p></p>
+            </aside>
+            <section class="workspace" aria-label="Bài tập danh từ và mạo từ">
+              <div class="session-bar">
+                <div>
+                  <strong id="wl-session-label"></strong>
+                  <span id="wl-position"></span>
+                </div>
+                <div
+                  class="meter"
+                  role="progressbar"
+                  aria-label="Vị trí trong bộ câu"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div id="wl-session-meter"></div>
+                </div>
               </div>
-              <div class="total-pill" id="wl-total-pill"></div>
-            </div>
-            <div class="session-bar">
-              <div>
-                <strong id="wl-session-label">Luyện tổng hợp</strong
-                ><span id="wl-position"></span>
+              <div id="wl-exercise"></div>
+              <div class="bottom-nav" id="wl-nav">
+                <button id="wl-prev" class="secondary">Câu trước</button>
+                <button id="wl-skip" class="text-button">Bỏ qua</button>
+                <button id="wl-next" class="primary" disabled>
+                  Câu tiếp theo
+                </button>
               </div>
-              <div class="meter"><div id="wl-session-meter"></div></div>
-            </div>
-            <div id="wl-exercise"></div>
-            <div class="bottom-nav" id="wl-nav">
-              <button id="wl-prev" class="secondary">Câu trước</button
-              ><button id="wl-skip" class="text-button">Bỏ qua câu này</button
-              ><button id="wl-next" class="primary" disabled>
-                Câu tiếp theo
-              </button>
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
+        </section>
       </main>
       <div id="wl-toast" role="status" class="toast" hidden></div>
     </section>
@@ -2326,9 +2378,7 @@
         <div class="speaking-practice-panel">
           <div class="speaking-recorder-head">
             <div>
-              <div class="section-label">
-                GHI ÂM & CHUYỂN GIỌNG NÓI THÀNH VĂN BẢN
-              </div>
+              <div class="section-label">RECORDING &amp; TRANSCRIPTION</div>
             </div>
             <span
               id="speaking-record-status"
@@ -2478,7 +2528,7 @@
               <div class="status" id="status" role="status"></div>
             </article>
             <aside class="panel side">
-              <div class="section-label">Hướng dẫn luyện tập</div>
+              <div class="section-label">PRACTICE GUIDE</div>
               <h3>Nghe → Nhắc lại → Luyện nói</h3>
               <ol>
                 <li>Chọn nhóm âm và âm IPA bạn muốn luyện.</li>
@@ -2631,7 +2681,7 @@
     <section id="page-courses" class="site-page" hidden>
       <main class="wrap courses-page">
         <div class="courses-intro">
-          <div class="eyebrow">ANNIE IELTS · CÁC KHÓA HỌC</div>
+          <div class="eyebrow">COURSES</div>
           <h1>Chọn <em>khóa học</em> của bạn.</h1>
           <p></p>
         </div>
@@ -2640,7 +2690,7 @@
           class="available-classes"
           aria-label="Các lớp đang mở tuyển sinh"
         >
-          <div class="eyebrow">THÔNG TIN TUYỂN SINH</div>
+          <div class="eyebrow">ENROLLMENT</div>
           <h2>Các lớp đang mở tuyển sinh</h2>
           <p class="available-classes-intro"></p>
           <div class="available-classes-content" aria-live="polite">
@@ -2648,7 +2698,7 @@
               <div class="available-empty-icon" aria-hidden="true">▦</div>
               <div>
                 <h3>Hiện chưa có lớp nào mở tuyển sinh</h3>
-                <p></p>
+                <p>Các lớp mới và lịch khai giảng sẽ được cập nhật tại đây.</p>
               </div>
             </div>
           </div>
@@ -2661,7 +2711,7 @@
         <button class="course-back" type="button" data-go="courses">
           ← Tất cả khóa học
         </button>
-        <div class="eyebrow">ANNIE IELTS · KHÓA HỌC 01</div>
+        <div class="eyebrow">COURSE OVERVIEW</div>
         <h1>IELTS <em>Speaking.</em></h1>
         <p class="course-detail-lead">
           Trung cao cấp – Nâng cao · Dành cho học viên có trình độ Speaking đầu
@@ -2695,7 +2745,7 @@
           </div>
         </div>
         <div class="course-detail-panel">
-          <div class="eyebrow">NỘI DUNG KHÓA HỌC</div>
+          <div class="eyebrow">SYLLABUS</div>
           <h2>Chương trình học</h2>
           <p class="course-syllabus-note">Các nội dung trọng tâm</p>
           <!-- Replace the placeholder URL below with the actual full course syllabus link. -->
@@ -2767,7 +2817,7 @@
           class="course-detail-panel registration-panel"
           aria-labelledby="registration-heading"
         >
-          <div class="eyebrow">HƯỚNG DẪN ĐĂNG KÝ</div>
+          <div class="eyebrow">HOW TO ENROLL</div>
           <h2 id="registration-heading">Quy trình đăng ký học</h2>
           <div class="registration-steps">
             <div class="registration-step">
@@ -4610,7 +4660,7 @@
           return node;
         }
         if (!visibleCourses.length)
-          list.append(el("p", "sub", "Các khóa học mới sẽ sớm được cập nhật."));
+          list.append(el("p", "sub", ""));
         visibleCourses.forEach((c, i) => {
           const button = el("button", "course-preview");
           button.type = "button";
@@ -4747,9 +4797,16 @@
     <script>
       (function () {
         function navigate(page, scrollToAbout = false) {
+          const writingLessons = Array.from(
+            document.querySelectorAll("#page-writing [data-writing-lesson]"),
+          );
+          const writingRoutes = writingLessons.map(
+            (view) => view.dataset.writingLesson,
+          );
           const allowed = [
             "home",
             "writing",
+            ...writingRoutes,
             "pronunciation",
             "speaking-practice",
             "courses",
@@ -4760,11 +4817,18 @@
             : COURSES.some((c) => c.page === page)
               ? "courses"
               : "home";
+          const isWritingLesson = writingRoutes.includes(chosen);
+          const activePage = isWritingLesson ? "writing" : chosen;
           document.querySelectorAll(".site-page").forEach((section) => {
-            section.hidden = section.id !== "page-" + chosen;
+            section.hidden = section.id !== "page-" + activePage;
+          });
+          const writingCatalog = document.getElementById("wl-catalog");
+          if (writingCatalog) writingCatalog.hidden = isWritingLesson;
+          writingLessons.forEach((view) => {
+            view.hidden = view.dataset.writingLesson !== chosen;
           });
           document.querySelectorAll("[data-page]").forEach((b) => {
-            const active = b.dataset.page === chosen;
+            const active = b.dataset.page === activePage;
             b.classList.toggle("active", active);
             b.setAttribute("aria-current", active ? "page" : "false");
           });
@@ -4791,13 +4855,18 @@
           if (location.hash !== targetHash)
             history.replaceState(null, "", targetHash);
         }
-        document
-          .querySelectorAll("[data-page],[data-go]")
-          .forEach((b) =>
-            b.addEventListener("click", () =>
-              navigate(b.dataset.page || b.dataset.go),
-            ),
-          );
+        document.querySelectorAll("[data-page],[data-go]").forEach((b) =>
+          b.addEventListener("click", () => {
+            navigate(b.dataset.page || b.dataset.go);
+            // Move keyboard focus to the heading after entering/leaving a lesson.
+            if (b.closest("#page-writing")) {
+              const visibleHeading = document.querySelector(
+                "#page-writing .writing-catalog:not([hidden]) h1, #page-writing .writing-lesson-view:not([hidden]) h1",
+              );
+              visibleHeading?.focus({ preventScroll: true });
+            }
+          }),
+        );
         document
           .querySelectorAll("[data-scroll]")
           .forEach((b) =>
@@ -5634,7 +5703,7 @@
       })();
     </script>
     <script src="./writing-lab/data.js?v=4"></script>
-    <script src="./writing-lab/app.js?v=7"></script>
+    <script src="./writing-lab/app.js?v=10"></script>
     <script src="./speaking-lab/data.js?v=1"></script>
     <script src="./speaking-lab/app.js?v=5"></script>
   </body>

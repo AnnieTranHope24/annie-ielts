@@ -33,11 +33,17 @@
         background: var(--bg);
       }
       html {
+        scroll-padding-top: 12px;
+      }
+      html.is-home {
         scroll-padding-top: calc(var(--site-header-height, 96px) + 12px);
       }
-      header {
+      html.is-home body > header {
         position: sticky;
         top: 0;
+      }
+      header {
+        position: static;
         z-index: 100;
         background: #fff;
         border-top: 5px solid var(--teal);
@@ -1932,9 +1938,9 @@
     </style>
     <!-- Neutral highlights: keep the brand red for emphasis, not large fills. -->
     <style>
-      /* Keep the existing sticky progress panel below the site header. */
+      /* Keep the progress panel sticky without a fixed site header. */
       #page-writing .sidebar {
-        top: calc(var(--site-header-height, 96px) + 18px);
+        top: 18px;
       }
       #page-writing {
         --wl-rose: var(--mint);
@@ -4849,6 +4855,10 @@
               : "home";
           const isWritingLesson = writingRoutes.includes(chosen);
           const activePage = isWritingLesson ? "writing" : chosen;
+          document.documentElement.classList.toggle(
+            "is-home",
+            activePage === "home",
+          );
           document.querySelectorAll(".site-page").forEach((section) => {
             section.hidden = section.id !== "page-" + activePage;
           });

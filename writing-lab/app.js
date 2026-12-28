@@ -953,11 +953,11 @@ Không cần phần chào hỏi, hãy đi thẳng vào nhận xét gồm 3 ý d�
           setRecord(current, a);
           render();
 
-          toast(
-            a.self === "correct"
-              ? "Đã ghi nhận câu hoàn thành."
-              : "Đã thêm câu vào danh sách ôn lại.",
-          );
+          // toast(
+          //   a.self === "correct"
+          //     ? "Đã ghi nhận câu hoàn thành."
+          //     : "Đã thêm câu vào danh sách ôn lại.",
+          // );
         }),
     );
 

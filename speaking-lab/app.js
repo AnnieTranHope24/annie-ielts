@@ -67,8 +67,6 @@
 
   const listeningButtons = controls.querySelector(".sp-listening-buttons");
 
-  // Replace random button with Skip.
-
   randomButton.className = "secondary sp-skip";
   randomButton.textContent = "Bỏ qua";
 
@@ -76,8 +74,6 @@
     "aria-label",
     "Bỏ qua và chuyển sang câu tiếp theo",
   );
-
-  // Manual completion button.
 
   const doneButton = document.createElement("button");
 
@@ -187,20 +183,20 @@
       font-size: 13px;
       margin: 10px 0 0;
     }
-  `;
-  style.textContent += `
-  #page-speaking-practice .sp-question-actions {
-    justify-content: flex-end !important;
-    gap: 10px !important;
-  }
 
-  #page-speaking-practice .sp-question-actions #sp-random,
-  #page-speaking-practice .sp-question-actions #sp-done {
-    margin: 0 !important;
-    width: auto !important;
-    flex: 0 0 auto !important;
-  }
-`;
+    #page-speaking-practice .sp-question-actions {
+      justify-content: flex-end !important;
+      gap: 10px !important;
+    }
+
+    #page-speaking-practice .sp-question-actions #sp-random,
+    #page-speaking-practice .sp-question-actions #sp-done {
+      margin: 0 !important;
+      width: auto !important;
+      flex: 0 0 auto !important;
+    }
+  `;
+
   document.head.appendChild(style);
 
   // ==========================================
@@ -486,8 +482,6 @@
 
   const practiced = Object.fromEntries(parts.map((part) => [part, new Set()]));
 
-  // Load saved progress.
-
   try {
     const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
 
@@ -512,8 +506,6 @@
     } catch (_) {}
   }
 
-  // Display progress under each Part.
-
   const progressBadges = {};
 
   for (const button of buttons) {
@@ -525,8 +517,6 @@
 
     progressBadges[button.dataset.spPart] = badge;
   }
-
-  // Reset progress button.
 
   const resetProgress = document.createElement("button");
 
@@ -584,8 +574,6 @@
       }
     }
   }
-
-  // Only called when clicking "Đã luyện".
 
   function markCurrentSpeakingQuestion() {
     const part = cardEl.dataset.part;
@@ -688,7 +676,7 @@
   // PART SELECTION
   // ==========================================
 
-  function selectPart(part, autoPlay = true) {
+  function selectPart(part, autoPlay = false) {
     if (!["1", "2", "3"].includes(part)) return;
 
     selectedPart = part;
@@ -712,15 +700,11 @@
     });
   });
 
-  // Skip: move to next question without counting.
-
   randomButton.addEventListener("click", () => {
     if (currentQuestion) {
       renderQuestion(true);
     }
   });
-
-  // Done: mark completed and move to next question.
 
   doneButton.addEventListener("click", () => {
     if (!currentQuestion) return;
@@ -730,11 +714,7 @@
     renderQuestion(true);
   });
 
-  // Replay current question.
-
   replay.addEventListener("click", playQuestion);
-
-  // Show or hide current question.
 
   reveal.addEventListener("click", () => {
     if (!currentQuestion || !isListeningPart()) return;
@@ -743,8 +723,6 @@
 
     syncVisibility();
   });
-
-  // Stop question audio when leaving Speaking Lab.
 
   if (typeof MutationObserver !== "undefined") {
     new MutationObserver(() => {
@@ -771,13 +749,21 @@
   syncQuestionControls();
 })();
 
+// ==========================================
+// SỬA BÀI NÓI BẰNG AI
+// ==========================================
+
 (function () {
   const transcript = document.getElementById("speaking-transcript");
+
   const playback = document.getElementById("speaking-playback");
+
   const start = document.getElementById("speaking-start");
+
   const clear = document.getElementById("speaking-clear");
 
   if (!transcript || !playback || !start || !clear) return;
+
   if (document.getElementById("speaking-ai")) return;
 
   const aiButton = document.createElement("button");
@@ -828,7 +814,6 @@ ${text}`;
 
     const url = "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
 
-    // Copy prompt as a backup.
     navigator.clipboard?.writeText(prompt).catch(() => {});
 
     window.open(url, "_blank", "noopener,noreferrer");
@@ -853,4 +838,621 @@ ${text}`;
   });
 
   updateAIButton();
+})();
+
+// ==========================================
+// PART 2 — 60 GIÂY CHUẨN BỊ
+// ==========================================
+
+(() => {
+  "use strict";
+
+  const root = document.getElementById("page-speaking-practice");
+  const card = document.getElementById("sp-question-card");
+  const record = document.getElementById("speaking-start");
+  const skip = document.getElementById("sp-random");
+  const done = document.getElementById("sp-done");
+  const actions = root?.querySelector(".sp-question-actions");
+
+  if (
+    !root ||
+    !card ||
+    !record ||
+    !skip ||
+    !done ||
+    !actions ||
+    document.getElementById("sp-preparation")
+  )
+    return;
+
+  // ==========================================
+  // TIMER HTML
+  // ==========================================
+
+  const wrapper = document.createElement("div");
+
+  wrapper.id = "sp-preparation";
+  wrapper.hidden = true;
+
+  wrapper.innerHTML = `
+    <button id="sp-prep-clock"
+      type="button"
+      class="secondary">
+      <span id="sp-prep-value">01:00</span>
+    </button>
+
+    <div id="sp-prep-overlay" hidden>
+      <button id="sp-prep-resume"
+        type="button"
+        title="Tiếp tục"
+        aria-label="Tiếp tục đếm ngược">▶</button>
+
+      <button id="sp-prep-reset"
+        type="button"
+        title="Đặt lại 1 phút"
+        aria-label="Đặt lại 1 phút">↻</button>
+    </div>
+  `;
+
+  actions.prepend(wrapper);
+
+  const button = document.getElementById("sp-prep-clock");
+  const value = document.getElementById("sp-prep-value");
+  const overlay = document.getElementById("sp-prep-overlay");
+
+  const resumeButton = document.getElementById("sp-prep-resume");
+  const resetButton = document.getElementById("sp-prep-reset");
+
+  const notice = document.createElement("p");
+
+  notice.id = "sp-prep-record-notice";
+  notice.setAttribute("role", "status");
+  notice.hidden = true;
+
+  record.parentElement.before(notice);
+
+  // ==========================================
+  // TIMER CSS
+  // ==========================================
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #page-speaking-practice #sp-preparation[hidden],
+    #page-speaking-practice #sp-prep-overlay[hidden],
+    #page-speaking-practice #sp-prep-record-notice[hidden] {
+      display: none !important;
+    }
+
+    #page-speaking-practice #sp-preparation {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+      justify-content: center;
+      flex: 0 0 auto !important;
+      min-width: 85px;
+      min-height: 42px;
+      margin: 0 !important;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    #page-speaking-practice #sp-preparation.sp-prep-active {
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    #page-speaking-practice #sp-prep-clock,
+    #page-speaking-practice #sp-prep-clock:hover {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin: 0 !important;
+      width: 100% !important;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    #page-speaking-practice #sp-prep-clock:disabled {
+      opacity: 1 !important;
+      cursor: default;
+    }
+
+#page-speaking-practice .sp-prep-paused #sp-prep-value {
+  visibility: hidden;
+}
+
+    #page-speaking-practice #sp-prep-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    #page-speaking-practice #sp-prep-overlay button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px !important;
+      height: 34px;
+      min-width: 0 !important;
+      flex: 0 0 34px !important;
+      padding: 0;
+      margin: 0 !important;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    #page-speaking-practice #sp-prep-overlay #sp-prep-reset {
+      font-size: 26px;
+    }
+
+    #page-speaking-practice #sp-prep-overlay button:hover,
+    #page-speaking-practice #sp-prep-overlay button:focus-visible {
+      background: #fff;
+      border-color: var(--teal);
+    }
+
+    #page-speaking-practice #sp-prep-clock:focus-visible {
+      outline-offset: -4px;
+    }
+
+    #page-speaking-practice #sp-prep-record-notice {
+      text-align: center;
+      font-weight: 750;
+      color: var(--teal);
+      margin: 10px 0 14px;
+    }
+
+    #page-speaking-practice #speaking-start.sp-prep-ready {
+      outline: 3px solid var(--teal);
+      outline-offset: 5px;
+      animation: sp-prep-pulse 1s ease-out 3;
+    }
+
+    @keyframes sp-prep-pulse {
+      50% {
+        outline-offset: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #page-speaking-practice #speaking-start.sp-prep-ready {
+        animation: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  // ==========================================
+  // TIMER STATE
+  // ==========================================
+
+  let timer = null;
+  let deadline = 0;
+  let remainingMs = 60000;
+  let mode = "idle";
+  let generation = 0;
+  let audio = null;
+  let tones = [];
+  let pendingScroll = false;
+  let previousPart = card.dataset.part;
+
+  const isPart2 = () => card.dataset.part === "2" && !skip.disabled;
+
+  function setButton(text, title) {
+    if (value.textContent !== text) {
+      value.textContent = text;
+    }
+
+    if (title) {
+      button.title = title;
+      button.setAttribute("aria-label", title);
+    }
+  }
+
+  function setPaused(paused) {
+    wrapper.classList.toggle("sp-prep-paused", paused);
+
+    overlay.hidden = !paused;
+    button.disabled = paused;
+  }
+
+  function formatTime(milliseconds) {
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+
+    return (
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+      ":" +
+      String(seconds % 60).padStart(2, "0")
+    );
+  }
+
+  function clearPreparation() {
+    clearInterval(timer);
+
+    timer = null;
+    generation++;
+    mode = "idle";
+
+    wrapper.classList.remove("sp-prep-active");
+
+    setPaused(false);
+
+    remainingMs = 60000;
+    pendingScroll = false;
+
+    tones.forEach((tone) => {
+      try {
+        tone.stop();
+      } catch (_) {}
+    });
+
+    tones = [];
+
+    record.classList.remove("sp-prep-ready");
+
+    notice.hidden = true;
+    notice.textContent = "";
+  }
+
+  function idle() {
+    clearPreparation();
+
+    barVisibility();
+
+    mode = record.disabled ? "recording" : "idle";
+
+    setButton("01:00", "Bắt đầu chuẩn bị 1 phút");
+  }
+
+  function barVisibility() {
+    wrapper.hidden = !isPart2() || record.disabled;
+  }
+
+  // ==========================================
+  // ÂM BÁO HẾT GIỜ
+  // ==========================================
+
+  function unlockAudio() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContext) return;
+
+      if (!audio || audio.state === "closed") {
+        audio = new AudioContext();
+      }
+
+      if (audio.state !== "running") {
+        audio.resume().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  async function beep(token) {
+    const context = audio;
+
+    if (!context || context.state === "closed") return;
+
+    try {
+      if (context.state !== "running") {
+        await context.resume();
+      }
+
+      if (
+        token !== generation ||
+        mode !== "expired" ||
+        root.hidden ||
+        record.disabled
+      )
+        return;
+
+      const now = context.currentTime + 0.02;
+
+      for (const offset of [0, 0.58, 1.16]) {
+        const at = now + offset;
+
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+
+        oscillator.type = "sine";
+
+        oscillator.frequency.setValueAtTime(880, at);
+
+        gain.gain.setValueAtTime(0.0001, at);
+
+        gain.gain.exponentialRampToValueAtTime(0.25, at + 0.025);
+
+        gain.gain.setValueAtTime(0.25, at + 0.35);
+
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.48);
+
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+
+        tones.push(oscillator);
+
+        oscillator.onended = () => {
+          tones = tones.filter((tone) => tone !== oscillator);
+
+          oscillator.disconnect();
+          gain.disconnect();
+        };
+
+        oscillator.start(at);
+        oscillator.stop(at + 0.5);
+      }
+    } catch (_) {}
+  }
+
+  // ==========================================
+  // CUỘN XUỐNG NÚT GHI ÂM
+  // ==========================================
+
+  function scrollToRecord() {
+    if (document.hidden) {
+      pendingScroll = true;
+      return;
+    }
+
+    pendingScroll = false;
+
+    record.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+
+      block: "center",
+    });
+  }
+
+  // ==========================================
+  // COUNTDOWN
+  // ==========================================
+
+  function tick() {
+    if (mode !== "running") return;
+
+    if (!isPart2() || record.disabled || root.hidden) {
+      idle();
+      return;
+    }
+
+    remainingMs = Math.max(0, deadline - Date.now());
+
+    setButton(formatTime(remainingMs));
+
+    if (remainingMs > 0) return;
+
+    clearInterval(timer);
+
+    timer = null;
+    mode = "expired";
+
+    setButton("00:00", "Hết giờ chuẩn bị. Nhấn để bắt đầu lại");
+
+    notice.hidden = false;
+
+    notice.textContent = "Hết giờ chuẩn bị. Nhấn Bắt đầu ghi âm để trả lời.";
+
+    record.classList.add("sp-prep-ready");
+
+    beep(generation);
+
+    scrollToRecord();
+  }
+
+  // ==========================================
+  // START / RESET
+  // ==========================================
+
+  function startPreparation() {
+    if (!isPart2() || root.hidden || record.disabled) {
+      idle();
+      return;
+    }
+
+    clearPreparation();
+
+    wrapper.hidden = false;
+
+    mode = "running";
+
+    wrapper.classList.add("sp-prep-active");
+
+    setButton("01:00", "Tạm dừng đồng hồ");
+
+    unlockAudio();
+
+    deadline = Date.now() + remainingMs;
+
+    timer = setInterval(tick, 200);
+  }
+
+  // ==========================================
+  // PAUSE
+  // ==========================================
+
+  function pausePreparation() {
+    if (mode !== "running") return;
+
+    if (!isPart2() || root.hidden || record.disabled) {
+      idle();
+      return;
+    }
+
+    remainingMs = Math.max(0, deadline - Date.now());
+
+    if (remainingMs === 0) {
+      tick();
+      return;
+    }
+
+    clearInterval(timer);
+
+    timer = null;
+
+    mode = "paused";
+
+    setButton(formatTime(remainingMs), "Đang tạm dừng");
+
+    resumeButton.setAttribute(
+      "aria-label",
+      "Tiếp tục từ " + formatTime(remainingMs),
+    );
+
+    setPaused(true);
+
+    resumeButton.focus({
+      preventScroll: true,
+    });
+  }
+
+  // ==========================================
+  // RESUME
+  // ==========================================
+
+  function resumePreparation() {
+    if (mode !== "paused") return;
+
+    if (!isPart2() || root.hidden || record.disabled) {
+      idle();
+      return;
+    }
+
+    mode = "running";
+
+    setPaused(false);
+
+    setButton(formatTime(remainingMs), "Tạm dừng đồng hồ");
+
+    unlockAudio();
+
+    deadline = Date.now() + remainingMs;
+
+    timer = setInterval(tick, 200);
+
+    button.focus({
+      preventScroll: true,
+    });
+  }
+
+  // ==========================================
+  // EVENT LISTENERS
+  // ==========================================
+
+  root.querySelectorAll("[data-sp-part]").forEach((partButton) => {
+    partButton.addEventListener("click", () => {
+      const part = card.dataset.part;
+
+      if (part === previousPart) return;
+
+      previousPart = part;
+
+      idle();
+    });
+  });
+
+  // Chuyển sang câu Part 2 tiếp theo.
+
+  skip.addEventListener("click", startPreparation);
+
+  done.addEventListener("click", startPreparation);
+
+  // Nhấn số để bắt đầu hoặc tạm dừng.
+
+  button.addEventListener("click", () => {
+    if (mode === "running") {
+      pausePreparation();
+    } else {
+      startPreparation();
+    }
+  });
+
+  // Nút tiếp tục.
+
+  resumeButton.addEventListener("click", resumePreparation);
+
+  // Nút reset.
+
+  resetButton.addEventListener("click", () => {
+    startPreparation();
+
+    button.focus({
+      preventScroll: true,
+    });
+  });
+
+  // Dừng đồng hồ khi bắt đầu ghi âm.
+
+  new MutationObserver(() => {
+    if (!isPart2()) return;
+
+    if (record.disabled || mode === "recording") {
+      idle();
+    }
+  }).observe(record, {
+    attributes: true,
+    attributeFilter: ["disabled"],
+  });
+
+  // Dừng đồng hồ khi rời Speaking Lab.
+
+  new MutationObserver(() => {
+    if (root.hidden) {
+      idle();
+    }
+  }).observe(root, {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || root.hidden) return;
+
+    tick();
+
+    if (pendingScroll && mode === "expired" && !record.disabled) {
+      scrollToRecord();
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    idle();
+
+    if (audio && audio.state !== "closed") {
+      audio.close().catch(() => {});
+    }
+
+    audio = null;
+  });
+
+  idle();
 })();

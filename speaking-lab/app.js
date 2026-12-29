@@ -646,13 +646,13 @@
   }
 
   resetProgress.addEventListener("click", () => {
-    if (!window.confirm("Bạn muốn đặt lại tiến độ của cả 3 Part?")) {
+    if (
+      !window.confirm("Bạn muốn đặt lại tiến độ của Part " + selectedPart + "?")
+    ) {
       return;
     }
 
-    for (const part of parts) {
-      practiced[part].clear();
-    }
+    practiced[selectedPart].clear();
 
     saveSpeakingProgress();
     renderSpeakingProgress();

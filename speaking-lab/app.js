@@ -1159,7 +1159,11 @@ Yêu cầu:
 Bài nói gốc:
 ${text}`;
 
-    const url = "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
+    const url =
+      "https://chatgpt.com/?temporary-chat=true&q=" +
+      encodeURIComponent(prompt);
+
+    window.open(url, "_blank");
 
     navigator.clipboard?.writeText(prompt).catch(() => {});
 

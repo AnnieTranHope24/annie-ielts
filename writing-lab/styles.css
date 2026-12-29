@@ -1339,3 +1339,33 @@
     min-height: 112px;
   }
 }
+#page-writing #wl-prev,
+#page-writing #wl-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px !important;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+#page-writing #wl-prev {
+  justify-self: start;
+}
+
+#page-writing #wl-next {
+  justify-self: end;
+}
+
+#page-writing #wl-prev svg,
+#page-writing #wl-next svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  pointer-events: none;
+}

@@ -1610,3 +1610,259 @@ ${text}`;
 
   idle();
 })();
+// ==========================================
+// RECORDING & TRANSCRIPTION — COMPACT UI
+// ==========================================
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const start = $("speaking-start");
+  const stop = $("speaking-stop");
+  const playback = $("speaking-playback");
+  const download = $("speaking-download");
+  const transcript = $("speaking-transcript");
+  const copy = $("speaking-copy");
+  const clear = $("speaking-clear");
+  const ai = $("speaking-ai");
+
+  if (
+    !start ||
+    !stop ||
+    !playback ||
+    !download ||
+    !transcript ||
+    !copy ||
+    !clear
+  )
+    return;
+
+  const panel = start.closest(".speaking-practice-panel");
+  const transcriptHead = copy.closest(".speaking-transcript-head");
+  const playbackTitle = playback.querySelector("h3");
+
+  if (
+    !panel ||
+    !transcriptHead ||
+    !playbackTitle ||
+    panel.classList.contains("rec-compact")
+  )
+    return;
+
+  panel.classList.add("rec-compact");
+
+  const icons = {
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',
+    download:
+      '<path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    trash:
+      '<path d="M3 6h18M9 6V4h6v2M5 6l1 14a2 2 0 0 0 2 1h8a2 2 0 0 0 2-1l1-14M10 10v7m4-7v7"/>',
+    ai: '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM19 2v4m-2-2h4"/>',
+  };
+
+  const svg = (name) =>
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' +
+    icons[name] +
+    "</svg>";
+
+  function setIcon(element, name, label) {
+    element.classList.add("rec-icon");
+    element.innerHTML = svg(name);
+    element.title = label;
+    element.setAttribute("aria-label", label);
+  }
+
+  // Chuyển các nút thành icon
+
+  setIcon(start, "mic", "Bắt đầu ghi âm");
+  setIcon(stop, "stop", "Dừng ghi âm");
+  setIcon(download, "download", "Tải bản ghi âm");
+  setIcon(copy, "copy", "Sao chép văn bản");
+  setIcon(clear, "trash", "Xóa văn bản");
+
+  // Đưa nút tải bản ghi lên góc phải
+
+  const playbackHead = document.createElement("div");
+  playbackHead.className = "rec-row";
+
+  playbackTitle.before(playbackHead);
+  playbackTitle.textContent = "Bản ghi";
+
+  playbackHead.append(playbackTitle, download);
+
+  // Đưa nút sao chép và xóa văn bản cạnh nhau
+
+  const oldActions = clear.parentElement;
+  const transcriptActions = document.createElement("div");
+
+  transcriptActions.className = "rec-tools";
+  transcriptHead.appendChild(transcriptActions);
+
+  transcriptActions.append(copy, clear);
+
+  // Sửa giao diện nút AI, giữ nguyên chức năng
+
+  if (ai) {
+    const aiRow = document.createElement("div");
+    aiRow.className = "rec-ai-row";
+
+    transcript.after(aiRow);
+
+    ai.innerHTML = svg("ai") + "<span>Sửa bài bằng AI</span>";
+    ai.classList.add("rec-ai");
+
+    aiRow.appendChild(ai);
+  }
+
+  if (oldActions && !oldActions.children.length) {
+    oldActions.remove();
+  }
+
+  // CSS
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #page-speaking-practice .rec-compact .rec-row,
+    #page-speaking-practice .rec-compact .rec-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #page-speaking-practice .rec-compact .rec-row {
+      justify-content: space-between;
+    }
+
+    #page-speaking-practice .rec-compact .rec-tools {
+      margin-left: auto;
+    }
+
+    #page-speaking-practice .rec-compact .rec-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #page-speaking-practice .rec-compact .rec-icon svg,
+    #page-speaking-practice .rec-compact .rec-ai svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    #page-speaking-practice .rec-compact .rec-icon:not(:disabled):hover,
+    #page-speaking-practice .rec-compact .rec-icon:focus-visible {
+      background: #fff;
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    #page-speaking-practice .rec-compact #speaking-start,
+    #page-speaking-practice .rec-compact #speaking-stop {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+    }
+
+    #page-speaking-practice .rec-compact #speaking-start:not(:disabled),
+    #page-speaking-practice .rec-compact #speaking-stop:not(:disabled) {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    #page-speaking-practice .rec-compact .rec-icon:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    #page-speaking-practice .rec-compact [hidden] {
+      display: none !important;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-record-status:not(.recording) {
+      border: 0;
+      color: var(--muted);
+      padding: 0;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-timer {
+      padding: 17px 0 8px;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-actions {
+      gap: 8px;
+      margin: 8px 0 16px;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-message:empty {
+      display: none;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-playback {
+      margin: 16px 0 18px;
+      padding: 16px;
+    }
+
+    #page-speaking-practice .rec-compact h3 {
+      margin: 0;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-playback audio {
+      margin: 10px 0 0;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-transcript-head {
+      margin-top: 18px;
+      gap: 8px;
+    }
+
+    #page-speaking-practice .rec-compact .speaking-transcript {
+      min-height: 120px;
+      margin-top: 10px;
+      background: var(--bg);
+    }
+
+    #page-speaking-practice .rec-compact .rec-ai-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    #page-speaking-practice .rec-compact .rec-ai {
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--teal);
+    }
+
+    #page-speaking-practice .rec-compact .rec-ai:hover {
+      background: #fff;
+      border-color: var(--teal);
+    }
+  `;
+
+  document.head.appendChild(style);
+})();

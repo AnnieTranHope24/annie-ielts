@@ -25,17 +25,8 @@
   const queues = {};
   const last = {};
 
-  const histories = {
-    1: [],
-    2: [],
-    3: [],
-  };
-
-  const positions = {
-    1: -1,
-    2: -1,
-    3: -1,
-  };
+  const histories = { 1: [], 2: [], 3: [] };
+  const positions = { 1: -1, 2: -1, 3: -1 };
 
   let selectedPart = "1";
   let currentQuestion = null;
@@ -47,35 +38,26 @@
   const synth = window.speechSynthesis;
 
   // ==========================================
-  // ICONS
+  // QUESTION CONTROLS
   // ==========================================
 
   const icons = {
     volume:
       '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
-
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-
     eyeOff:
       '<path d="m3 3 18 18M10.6 5.1A12 12 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.7M6.5 6.5C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.5-1.7"/><path d="M10 10a3 3 0 0 0 4 4"/>',
-
     left: '<path d="m12 19-7-7 7-7M5 12h14"/>',
-
     skip: '<path d="m5 5 10 7-10 7V5Zm14 0v14"/>',
-
     right: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   };
 
   function setIconControl(button, icon, label) {
     button.innerHTML = `
-      <svg viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true" focusable="false">
         ${icons[icon]}
       </svg>
     `;
@@ -85,10 +67,6 @@
     button.classList.add("sp-icon-button");
   }
 
-  // ==========================================
-  // QUESTION CONTROLS
-  // ==========================================
-
   const controls = document.createElement("div");
 
   controls.id = "sp-listening-controls";
@@ -96,17 +74,13 @@
 
   controls.innerHTML = `
     <div class="sp-listening-buttons">
-      <button type="button"
-        class="secondary sp-listen-replay"
-        id="sp-listen-replay">
-      </button>
+      <button type="button" class="secondary sp-listen-replay"
+        id="sp-listen-replay"></button>
 
-      <button type="button"
-        class="secondary"
+      <button type="button" class="secondary"
         id="sp-listen-reveal"
         aria-controls="sp-topic sp-question"
-        aria-expanded="false">
-      </button>
+        aria-expanded="false"></button>
     </div>
 
     <p id="sp-listen-status" role="status" hidden></p>
@@ -118,8 +92,6 @@
 
   const listeningButtons = controls.querySelector(".sp-listening-buttons");
 
-  // Câu trước
-
   const previousButton = document.createElement("button");
 
   previousButton.id = "sp-previous";
@@ -128,13 +100,9 @@
 
   setIconControl(previousButton, "left", "Câu trước");
 
-  // Bỏ qua
-
   randomButton.className = "secondary sp-skip";
 
   setIconControl(randomButton, "skip", "Bỏ qua — không tính tiến độ");
-
-  // Câu sau
 
   const doneButton = document.createElement("button");
 
@@ -152,7 +120,6 @@
   const status = $("sp-listen-status");
 
   setIconControl(replay, "volume", "Nghe câu hỏi");
-
   setIconControl(reveal, "eye", "Hiện câu hỏi");
 
   // ==========================================
@@ -183,8 +150,7 @@
       margin-top: 16px;
     }
 
-    #page-speaking-practice
-    #sp-question[hidden] ~ #sp-listening-controls {
+    #page-speaking-practice #sp-question[hidden] ~ #sp-listening-controls {
       margin-top: 0;
     }
 
@@ -304,6 +270,7 @@
 
     if (clip) {
       const old = clip;
+
       clip = null;
 
       old.onended = old.onerror = null;
@@ -384,7 +351,6 @@
       if (generation !== audioGeneration) return;
 
       utterance = null;
-
       setAudioStatus();
     };
 
@@ -452,7 +418,6 @@
         if (generation !== audioGeneration) return;
 
         clip = null;
-
         setAudioStatus();
       };
 
@@ -521,16 +486,10 @@
     return question;
   }
 
-  // ==========================================
-  // QUESTION HISTORY
-  // ==========================================
-
   function historyQuestion(part, direction) {
     const history = histories[part];
 
     let position = positions[part];
-
-    // Quay lại câu trước.
 
     if (direction === "previous") {
       if (position > 0) position--;
@@ -540,22 +499,15 @@
       return history[position] || null;
     }
 
-    // Khi chuyển Part, giữ câu đang mở trước đó.
-
     if (direction === "current" && position >= 0) {
       return history[position] || null;
     }
-
-    // Nếu câu tiếp theo đã từng xuất hiện,
-    // sử dụng lịch sử thay vì random câu mới.
 
     if (position + 1 < history.length) {
       positions[part] = position + 1;
 
       return history[position + 1];
     }
-
-    // Chỉ random khi đã đến cuối lịch sử.
 
     const item = nextQuestion(part);
 
@@ -603,7 +555,6 @@
     try {
       localStorage.setItem(
         PROGRESS_KEY,
-
         JSON.stringify(
           Object.fromEntries(parts.map((part) => [part, [...practiced[part]]])),
         ),
@@ -721,7 +672,6 @@
     const item = historyQuestion(selectedPart, direction);
 
     currentQuestion = item;
-
     revealed = false;
 
     setIconControl(replay, "volume", "Nghe câu hỏi");
@@ -806,27 +756,19 @@
     });
   });
 
-  // ==========================================
-  // NAVIGATION
-  // ==========================================
-
-  // Câu trước: không tính tiến độ.
-
   previousButton.addEventListener("click", () => {
-    if (!currentQuestion || previousButton.disabled) return;
+    if (!currentQuestion || previousButton.disabled) {
+      return;
+    }
 
     renderQuestion(true, "previous");
   });
-
-  // Bỏ qua: không tính tiến độ.
 
   randomButton.addEventListener("click", () => {
     if (currentQuestion) {
       renderQuestion(true);
     }
   });
-
-  // Câu sau: tính tiến độ.
 
   doneButton.addEventListener("click", () => {
     if (!currentQuestion) return;
@@ -836,14 +778,12 @@
     renderQuestion(true);
   });
 
-  // Nghe lại câu hỏi.
-
   replay.addEventListener("click", playQuestion);
 
-  // Hiện hoặc ẩn câu hỏi.
-
   reveal.addEventListener("click", () => {
-    if (!currentQuestion || !isListeningPart()) return;
+    if (!currentQuestion || !isListeningPart()) {
+      return;
+    }
 
     revealed = !revealed;
 
@@ -870,6 +810,280 @@
     console.warn("[Speaking Practice] Could not load the question bank.");
   }
 
+  // ==========================================
+  // CẦN LUYỆN LẠI — BOOKMARK & REVIEW MODE
+  // ==========================================
+
+  const REVIEW_KEY = "annie-ielts-speaking-review-v1";
+
+  const savedReview = Object.fromEntries(
+    parts.map((part) => [part, new Set()]),
+  );
+
+  const reviewSessions = Object.fromEntries(
+    parts.map((part) => [part, { history: [], index: -1 }]),
+  );
+
+  let reviewOnly = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
+
+    for (const part of parts) {
+      if (Array.isArray(saved?.[part])) {
+        savedReview[part] = new Set(
+          saved[part].filter((id) => typeof id === "string"),
+        );
+      }
+    }
+  } catch (_) {}
+
+  function saveReviewQuestions() {
+    try {
+      localStorage.setItem(
+        REVIEW_KEY,
+        JSON.stringify(
+          Object.fromEntries(
+            parts.map((part) => [part, [...savedReview[part]]]),
+          ),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  function reviewQuestions(part) {
+    return validQuestions(part).filter((item) =>
+      savedReview[part].has(item.id),
+    );
+  }
+
+  icons.bookmark = '<path d="M6 4h12v16l-6-4-6 4V4Z"/>';
+
+  const bookmarkButton = document.createElement("button");
+
+  bookmarkButton.id = "sp-bookmark";
+  bookmarkButton.type = "button";
+  bookmarkButton.className = "secondary";
+
+  setIconControl(bookmarkButton, "bookmark", "Cần luyện lại");
+
+  const reviewRow = document.createElement("div");
+
+  reviewRow.className = "sp-review-row";
+
+  const reviewFilter = document.createElement("button");
+
+  reviewFilter.id = "sp-review-filter";
+  reviewFilter.type = "button";
+  reviewFilter.className = "secondary";
+
+  reviewFilter.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' +
+    icons.bookmark +
+    "</svg>";
+
+  const reviewLabel = document.createElement("span");
+
+  reviewFilter.appendChild(reviewLabel);
+  reviewRow.appendChild(reviewFilter);
+
+  cardEl.before(reviewRow);
+
+  style.textContent += `
+    #page-speaking-practice .sp-review-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: 12px 0;
+    }
+
+    #page-speaking-practice #sp-review-filter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #page-speaking-practice #sp-review-filter svg {
+      width: 18px;
+      height: 18px;
+      color: var(--teal);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    #page-speaking-practice #sp-review-filter:hover,
+    #page-speaking-practice #sp-bookmark:hover:not(:disabled) {
+      border-color: var(--teal);
+    }
+
+    #page-speaking-practice #sp-review-filter[aria-pressed="true"],
+    #page-speaking-practice #sp-bookmark[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    #page-speaking-practice #sp-review-filter[aria-pressed="true"] svg {
+      color: #fff;
+    }
+  `;
+
+  function updateReviewUI() {
+    const marked = Boolean(
+      currentQuestion && savedReview[selectedPart].has(currentQuestion.id),
+    );
+
+    bookmarkButton.disabled = !currentQuestion;
+
+    bookmarkButton.setAttribute("aria-pressed", String(marked));
+
+    bookmarkButton.title = marked
+      ? "Bỏ đánh dấu cần luyện lại"
+      : "Đánh dấu cần luyện lại";
+
+    bookmarkButton.setAttribute("aria-label", bookmarkButton.title);
+
+    reviewLabel.textContent =
+      "Cần luyện lại (" + reviewQuestions(selectedPart).length + ")";
+
+    reviewFilter.setAttribute("aria-pressed", String(reviewOnly));
+
+    reviewFilter.title = reviewOnly
+      ? "Quay về tất cả câu hỏi"
+      : "Chỉ luyện các câu đã đánh dấu";
+  }
+
+  // ==========================================
+  // REVIEW NAVIGATION
+  // ==========================================
+
+  const normalHistoryQuestion = historyQuestion;
+
+  historyQuestion = function (part, direction) {
+    if (!reviewOnly) {
+      return normalHistoryQuestion(part, direction);
+    }
+
+    const list = reviewQuestions(part);
+    const session = reviewSessions[part];
+
+    if (!list.length) return null;
+
+    if (direction === "previous") {
+      session.index = Math.max(0, session.index - 1);
+
+      return session.history[session.index] || null;
+    }
+
+    if (direction === "current" && session.index >= 0) {
+      return session.history[session.index] || null;
+    }
+
+    if (session.index + 1 >= session.history.length) {
+      const batch = shuffle([...list]);
+
+      const previous = session.history[session.history.length - 1];
+
+      if (batch.length > 1 && batch[0].id === previous?.id) {
+        [batch[0], batch[1]] = [batch[1], batch[0]];
+      }
+
+      session.history.push(...batch);
+    }
+
+    session.index++;
+
+    return session.history[session.index] || null;
+  };
+
+  const normalSyncVisibility = syncVisibility;
+
+  syncVisibility = function () {
+    normalSyncVisibility();
+
+    if (doneButton.nextElementSibling !== bookmarkButton) {
+      doneButton.after(bookmarkButton);
+    }
+  };
+
+  const normalSyncQuestionControls = syncQuestionControls;
+
+  syncQuestionControls = function () {
+    normalSyncQuestionControls();
+
+    if (reviewOnly) {
+      previousButton.disabled =
+        !currentQuestion || reviewSessions[selectedPart].index <= 0;
+    }
+
+    updateReviewUI();
+  };
+
+  const normalRenderQuestion = renderQuestion;
+
+  renderQuestion = function (autoPlay = false, direction = "next") {
+    normalRenderQuestion(autoPlay, direction);
+
+    if (reviewOnly && !currentQuestion) {
+      questionEl.textContent = "Chưa có câu cần luyện lại trong Part này.";
+    }
+  };
+
+  function refreshReviewMode() {
+    renderQuestion(false, "current");
+
+    cardEl.dispatchEvent(new Event("sp-review-change"));
+  }
+
+  bookmarkButton.addEventListener("click", () => {
+    if (!currentQuestion) return;
+
+    const marked = savedReview[selectedPart];
+    const id = currentQuestion.id;
+
+    if (marked.has(id)) {
+      marked.delete(id);
+    } else {
+      marked.add(id);
+    }
+
+    saveReviewQuestions();
+
+    reviewSessions[selectedPart] = {
+      history: [],
+      index: -1,
+    };
+
+    if (reviewOnly) {
+      refreshReviewMode();
+    } else {
+      updateReviewUI();
+    }
+  });
+
+  reviewFilter.addEventListener("click", () => {
+    reviewOnly = !reviewOnly;
+
+    refreshReviewMode();
+  });
+
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
+
   selectPart("1", false);
 
   syncQuestionControls();
@@ -888,7 +1102,9 @@
 
   const clear = document.getElementById("speaking-clear");
 
-  if (!transcript || !playback || !start || !clear) return;
+  if (!transcript || !playback || !start || !clear) {
+    return;
+  }
 
   if (document.getElementById("speaking-ai")) return;
 
@@ -897,6 +1113,7 @@
   aiButton.id = "speaking-ai";
   aiButton.type = "button";
   aiButton.className = "primary-cta";
+
   aiButton.textContent = "Sửa bài nói bằng AI ↗";
   aiButton.style.display = "none";
 
@@ -914,7 +1131,9 @@
 
   function updateAIButton() {
     const hasRecording = !playback.hidden;
+
     const hasTranscript = Boolean(getTranscript());
+
     const isRecording = start.disabled;
 
     aiButton.style.display =
@@ -924,7 +1143,9 @@
   aiButton.addEventListener("click", () => {
     const text = getTranscript();
 
-    if (!text || start.disabled || playback.hidden) return;
+    if (!text || start.disabled || playback.hidden) {
+      return;
+    }
 
     const prompt = `Sửa bài nói IELTS Speaking sau thành câu trả lời ở mức Band 9.0.
 
@@ -980,6 +1201,7 @@ ${text}`;
   const record = document.getElementById("speaking-start");
 
   const skip = document.getElementById("sp-random");
+
   const done = document.getElementById("sp-done");
 
   const previous = document.getElementById("sp-previous");
@@ -994,12 +1216,9 @@ ${text}`;
     !done ||
     !actions ||
     document.getElementById("sp-preparation")
-  )
+  ) {
     return;
-
-  // ==========================================
-  // TIMER HTML
-  // ==========================================
+  }
 
   const wrapper = document.createElement("div");
 
@@ -1012,7 +1231,6 @@ ${text}`;
       class="secondary">
 
       <span id="sp-prep-value">01:00</span>
-
     </button>
 
     <div id="sp-prep-overlay" hidden>
@@ -1020,16 +1238,12 @@ ${text}`;
       <button id="sp-prep-resume"
         type="button"
         title="Tiếp tục"
-        aria-label="Tiếp tục đếm ngược">
-        ▶
-      </button>
+        aria-label="Tiếp tục đếm ngược">▶</button>
 
       <button id="sp-prep-reset"
         type="button"
         title="Đặt lại 1 phút"
-        aria-label="Đặt lại 1 phút">
-        ↻
-      </button>
+        aria-label="Đặt lại 1 phút">↻</button>
 
     </div>
   `;
@@ -1049,7 +1263,9 @@ ${text}`;
   const notice = document.createElement("p");
 
   notice.id = "sp-prep-record-notice";
+
   notice.setAttribute("role", "status");
+
   notice.hidden = true;
 
   record.parentElement.before(notice);
@@ -1204,8 +1420,10 @@ ${text}`;
   let remainingMs = 60000;
   let mode = "idle";
   let generation = 0;
+
   let audio = null;
   let tones = [];
+
   let pendingScroll = false;
   let previousPart = card.dataset.part;
 
@@ -1227,7 +1445,6 @@ ${text}`;
     wrapper.classList.toggle("sp-prep-paused", paused);
 
     overlay.hidden = !paused;
-
     button.disabled = paused;
   }
 
@@ -1245,6 +1462,7 @@ ${text}`;
     clearInterval(timer);
 
     timer = null;
+
     generation++;
     mode = "idle";
 
@@ -1271,7 +1489,6 @@ ${text}`;
 
   function idle() {
     clearPreparation();
-
     barVisibility();
 
     mode = record.disabled ? "recording" : "idle";
@@ -1284,7 +1501,7 @@ ${text}`;
   }
 
   // ==========================================
-  // ÂM BÁO HẾT GIỜ
+  // TIMER NOTIFICATION SOUND
   // ==========================================
 
   function unlockAudio() {
@@ -1306,7 +1523,9 @@ ${text}`;
   async function beep(token) {
     const context = audio;
 
-    if (!context || context.state === "closed") return;
+    if (!context || context.state === "closed") {
+      return;
+    }
 
     try {
       if (context.state !== "running") {
@@ -1318,8 +1537,9 @@ ${text}`;
         mode !== "expired" ||
         root.hidden ||
         record.disabled
-      )
+      ) {
         return;
+      }
 
       const now = context.currentTime + 0.02;
 
@@ -1327,6 +1547,7 @@ ${text}`;
         const at = now + offset;
 
         const oscillator = context.createOscillator();
+
         const gain = context.createGain();
 
         oscillator.type = "sine";
@@ -1355,14 +1576,13 @@ ${text}`;
         };
 
         oscillator.start(at);
-
         oscillator.stop(at + 0.5);
       }
     } catch (_) {}
   }
 
   // ==========================================
-  // CUỘN XUỐNG NÚT GHI ÂM
+  // SCROLL & HIGHLIGHT RECORD BUTTON
   // ==========================================
 
   function scrollToRecord() {
@@ -1414,13 +1634,8 @@ ${text}`;
     record.classList.add("sp-prep-ready");
 
     beep(generation);
-
     scrollToRecord();
   }
-
-  // ==========================================
-  // START / RESET
-  // ==========================================
 
   function startPreparation() {
     if (!isPart2() || root.hidden || record.disabled) {
@@ -1431,7 +1646,6 @@ ${text}`;
     clearPreparation();
 
     wrapper.hidden = false;
-
     mode = "running";
 
     wrapper.classList.add("sp-prep-active");
@@ -1444,10 +1658,6 @@ ${text}`;
 
     timer = setInterval(tick, 200);
   }
-
-  // ==========================================
-  // PAUSE
-  // ==========================================
 
   function pausePreparation() {
     if (mode !== "running") return;
@@ -1483,10 +1693,6 @@ ${text}`;
     });
   }
 
-  // ==========================================
-  // RESUME
-  // ==========================================
-
   function resumePreparation() {
     if (mode !== "paused") return;
 
@@ -1513,10 +1719,8 @@ ${text}`;
   }
 
   // ==========================================
-  // EVENT LISTENERS
+  // TIMER EVENTS
   // ==========================================
-
-  // Chuyển Part không tự bật đồng hồ.
 
   root.querySelectorAll("[data-sp-part]").forEach((partButton) => {
     partButton.addEventListener("click", () => {
@@ -1530,17 +1734,19 @@ ${text}`;
     });
   });
 
-  // Bỏ qua hoặc chuyển sang câu sau:
-  // bắt đầu một phút chuẩn bị mới.
+  // Không tự chạy đồng hồ khi đổi chế độ luyện lại.
+
+  card.addEventListener("sp-review-change", idle);
+
+  // Skip không tự chạy đồng hồ.
 
   skip.addEventListener("click", idle);
-  done.addEventListener("click", startPreparation);
 
-  // Câu trước: đặt lại 01:00, không tự chạy.
+  // Câu sau bắt đầu một phút chuẩn bị mới.
+
+  done.addEventListener("click", idle);
 
   previous?.addEventListener("click", idle);
-
-  // Nhấn số để bắt đầu hoặc tạm dừng.
 
   button.addEventListener("click", () => {
     if (mode === "running") {
@@ -1550,11 +1756,7 @@ ${text}`;
     }
   });
 
-  // Nút resume.
-
   resumeButton.addEventListener("click", resumePreparation);
-
-  // Nút reset.
 
   resetButton.addEventListener("click", () => {
     startPreparation();
@@ -1563,8 +1765,6 @@ ${text}`;
       preventScroll: true,
     });
   });
-
-  // Dừng đồng hồ khi bắt đầu ghi âm.
 
   new MutationObserver(() => {
     if (!isPart2()) return;
@@ -1577,8 +1777,6 @@ ${text}`;
     attributeFilter: ["disabled"],
   });
 
-  // Dừng đồng hồ khi rời Speaking Lab.
-
   new MutationObserver(() => {
     if (root.hidden) {
       idle();
@@ -1589,7 +1787,9 @@ ${text}`;
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden || root.hidden) return;
+    if (document.hidden || root.hidden) {
+      return;
+    }
 
     tick();
 
@@ -1610,11 +1810,14 @@ ${text}`;
 
   idle();
 })();
+
 // ==========================================
 // RECORDING & TRANSCRIPTION — COMPACT UI
 // ==========================================
+
 (function () {
   const $ = (id) => document.getElementById(id);
+
   const start = $("speaking-start");
   const stop = $("speaking-stop");
   const playback = $("speaking-playback");
@@ -1632,11 +1835,14 @@ ${text}`;
     !transcript ||
     !copy ||
     !clear
-  )
+  ) {
     return;
+  }
 
   const panel = start.closest(".speaking-practice-panel");
+
   const transcriptHead = copy.closest(".speaking-transcript-head");
+
   const playbackTitle = playback.querySelector("h3");
 
   if (
@@ -1644,8 +1850,9 @@ ${text}`;
     !transcriptHead ||
     !playbackTitle ||
     panel.classList.contains("rec-compact")
-  )
+  ) {
     return;
+  }
 
   panel.classList.add("rec-compact");
 
@@ -1669,48 +1876,65 @@ ${text}`;
 
   function setIcon(element, name, label) {
     element.classList.add("rec-icon");
+
     element.innerHTML = svg(name);
+
     element.title = label;
+
     element.setAttribute("aria-label", label);
   }
 
-  // Chuyển các nút thành icon
-
   setIcon(start, "mic", "Bắt đầu ghi âm");
+
   setIcon(stop, "stop", "Dừng ghi âm");
+
   setIcon(download, "download", "Tải bản ghi âm");
+
   setIcon(copy, "copy", "Sao chép văn bản");
+
   setIcon(clear, "trash", "Xóa văn bản");
 
-  // Đưa nút tải bản ghi lên góc phải
+  // ==========================================
+  // PLAYBACK
+  // ==========================================
 
   const playbackHead = document.createElement("div");
+
   playbackHead.className = "rec-row";
 
   playbackTitle.before(playbackHead);
+
   playbackTitle.textContent = "Bản ghi";
 
   playbackHead.append(playbackTitle, download);
 
-  // Đưa nút sao chép và xóa văn bản cạnh nhau
+  // ==========================================
+  // TRANSCRIPT ACTIONS
+  // ==========================================
 
   const oldActions = clear.parentElement;
+
   const transcriptActions = document.createElement("div");
 
   transcriptActions.className = "rec-tools";
+
   transcriptHead.appendChild(transcriptActions);
 
   transcriptActions.append(copy, clear);
 
-  // Sửa giao diện nút AI, giữ nguyên chức năng
+  // ==========================================
+  // AI BUTTON
+  // ==========================================
 
   if (ai) {
     const aiRow = document.createElement("div");
+
     aiRow.className = "rec-ai-row";
 
     transcript.after(aiRow);
 
     ai.innerHTML = svg("ai") + "<span>Sửa bài bằng AI</span>";
+
     ai.classList.add("rec-ai");
 
     aiRow.appendChild(ai);
@@ -1720,7 +1944,9 @@ ${text}`;
     oldActions.remove();
   }
 
-  // CSS
+  // ==========================================
+  // RECORDING UI CSS
+  // ==========================================
 
   const style = document.createElement("style");
 

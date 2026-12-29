@@ -850,6 +850,20 @@
           $("check-translation").disabled = !a.draft.trim();
         }
       };
+
+      $("translation").onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          const checkButton = $("check-translation");
+
+          if (!checkButton) return;
+
+          e.preventDefault();
+
+          if (!checkButton.disabled) {
+            checkButton.click();
+          }
+        }
+      };
     }
 
     // ==============================

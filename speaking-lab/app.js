@@ -1304,6 +1304,8 @@
   const playback = document.getElementById("speaking-playback");
 
   const start = document.getElementById("speaking-start");
+  const status = document.getElementById("speaking-record-status");
+  const pauseResume = document.getElementById("speaking-pause-resume");
 
   const clear = document.getElementById("speaking-clear");
 
@@ -1334,21 +1336,27 @@
     return text;
   }
 
+  function canUseAI() {
+    const isPaused =
+      start.disabled &&
+      status?.textContent.trim() === "Tạm dừng" &&
+      pauseResume &&
+      !pauseResume.hidden &&
+      !pauseResume.disabled;
+
+    const isFinished = !start.disabled && !playback.hidden;
+
+    return Boolean(getTranscript()) && (isPaused || isFinished);
+  }
+
   function updateAIButton() {
-    const hasRecording = !playback.hidden;
-
-    const hasTranscript = Boolean(getTranscript());
-
-    const isRecording = start.disabled;
-
-    aiButton.style.display =
-      hasRecording && hasTranscript && !isRecording ? "inline-flex" : "none";
+    aiButton.style.display = canUseAI() ? "inline-flex" : "none";
   }
 
   aiButton.addEventListener("click", () => {
     const text = getTranscript();
 
-    if (!text || start.disabled || playback.hidden) {
+    if (!text || !canUseAI()) {
       return;
     }
 
@@ -1392,6 +1400,20 @@ ${text}`;
     attributes: true,
     attributeFilter: ["disabled"],
   });
+  if (status) {
+    observer.observe(status, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  }
+
+  if (pauseResume) {
+    observer.observe(pauseResume, {
+      attributes: true,
+      attributeFilter: ["disabled", "hidden"],
+    });
+  }
 
   updateAIButton();
 })();

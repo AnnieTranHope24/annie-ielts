@@ -262,8 +262,81 @@
   // QUESTION AUDIO
   // ==========================================
 
+  // ==========================================
+  // QUESTION AUDIO
+  // ==========================================
+
   let questionAudioContext = null;
   let questionAudioRequest = null;
+  let questionAudioNodes = [];
+  let questionVolumeObserver = null;
+
+  const IOS_RECORDING_QUESTION_GAIN = 2.5;
+
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  const recordingStopButton = $("speaking-stop");
+
+  function disconnectQuestionAudioNodes() {
+    questionVolumeObserver?.disconnect();
+    questionVolumeObserver = null;
+
+    for (const node of questionAudioNodes) {
+      try {
+        node.disconnect();
+      } catch (_) {}
+    }
+
+    questionAudioNodes = [];
+  }
+
+  function connectQuestionAudio(source, context) {
+    const recordingActive =
+      recordingStopButton && !recordingStopButton.disabled;
+
+    // Giữ âm lượng bình thường nếu không ghi âm trên iOS
+    if (!isIOS || !recordingActive) {
+      source.connect(context.destination);
+      return;
+    }
+
+    // Tăng âm lượng câu hỏi khi đang ghi âm trên iOS
+    const boost = context.createGain();
+    boost.gain.value = IOS_RECORDING_QUESTION_GAIN;
+
+    // Hạn chế méo tiếng khi tăng âm lượng
+    const compressor = context.createDynamicsCompressor();
+
+    compressor.threshold.value = -10;
+    compressor.knee.value = 10;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.12;
+
+    questionAudioNodes = [boost, compressor];
+
+    source.connect(boost);
+    boost.connect(compressor);
+    compressor.connect(context.destination);
+
+    // Trở về âm lượng bình thường khi hoàn thành ghi âm
+    questionVolumeObserver = new MutationObserver(() => {
+      if (clip !== source || !recordingStopButton.disabled) {
+        return;
+      }
+
+      source.disconnect();
+      disconnectQuestionAudioNodes();
+      source.connect(context.destination);
+    });
+
+    questionVolumeObserver.observe(recordingStopButton, {
+      attributes: true,
+      attributeFilter: ["disabled"],
+    });
+  }
 
   function stopQuestionAudio() {
     audioGeneration++;
@@ -288,6 +361,7 @@
       } catch (_) {}
     }
 
+    disconnectQuestionAudioNodes();
     setAudioStatus();
   }
 
@@ -313,6 +387,7 @@
     const url = "./speaking-lab/audio/" + encodeURIComponent(item.id) + ".mp3";
 
     const controller = new AbortController();
+
     questionAudioRequest = controller;
 
     setAudioStatus("Đang tải audio…");
@@ -355,10 +430,12 @@
       questionAudioRequest = null;
 
       const source = context.createBufferSource();
+
       clip = source;
 
       source.buffer = buffer;
-      source.connect(context.destination);
+
+      connectQuestionAudio(source, context);
 
       source.onended = () => {
         if (generation !== audioGeneration || clip !== source) {
@@ -366,11 +443,16 @@
         }
 
         clip = null;
+
         source.disconnect();
+
+        disconnectQuestionAudioNodes();
+
         setAudioStatus();
       };
 
       source.start(0);
+
       setAudioStatus("Đang đọc câu hỏi…");
     } catch (error) {
       if (generation !== audioGeneration) return;
@@ -384,7 +466,6 @@
       );
     }
   }
-
   // ==========================================
   // QUESTION RANDOMIZATION
   // ==========================================

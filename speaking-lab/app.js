@@ -270,6 +270,19 @@
   let questionAudioRequest = null;
   let questionAudioNodes = [];
   let questionVolumeObserver = null;
+  let questionAudioPlaying = false;
+
+  function setQuestionAudioPlaying(active) {
+    if (questionAudioPlaying === active) return;
+
+    questionAudioPlaying = active;
+
+    root.dispatchEvent(
+      new CustomEvent("sp-question-audio-state", {
+        detail: { playing: active },
+      }),
+    );
+  }
 
   const IOS_RECORDING_QUESTION_GAIN = 2.5;
 
@@ -362,6 +375,7 @@
     }
 
     disconnectQuestionAudioNodes();
+    setQuestionAudioPlaying(false);
     setAudioStatus();
   }
 
@@ -448,8 +462,12 @@
 
         disconnectQuestionAudioNodes();
 
+        setQuestionAudioPlaying(false);
+
         setAudioStatus();
       };
+
+      setQuestionAudioPlaying(true);
 
       source.start(0);
 
@@ -698,7 +716,32 @@
   // ==========================================
   // RENDER QUESTION
   // ==========================================
+  function publishCurrentQuestion() {
+    const item = currentQuestion;
 
+    const detail = item
+      ? {
+          id: item.id,
+          part: selectedPart,
+          question: item.question,
+
+          points:
+            selectedPart === "2" && Array.isArray(item.points)
+              ? [...item.points]
+              : [],
+
+          followUp: selectedPart === "2" ? item.followUp || "" : "",
+
+          visible: selectedPart === "2" || revealed,
+        }
+      : null;
+
+    root.dispatchEvent(
+      new CustomEvent("sp-current-question", {
+        detail,
+      }),
+    );
+  }
   function renderQuestion(autoPlay = false, direction = "next") {
     stopQuestionAudio();
 
@@ -708,6 +751,8 @@
 
     currentQuestion = item;
     revealed = false;
+
+    publishCurrentQuestion();
 
     setIconControl(replay, "volume", "Nghe câu hỏi");
 
@@ -823,6 +868,8 @@
     revealed = !revealed;
 
     syncVisibility();
+
+    publishCurrentQuestion();
   });
 
   if (typeof MutationObserver !== "undefined") {
@@ -1362,7 +1409,9 @@
   clear.after(aiButton);
 
   function getTranscript() {
-    const text = transcript.textContent.trim();
+    const text = (
+      transcript.dataset.fullTranscript ?? transcript.textContent
+    ).trim();
 
     if (!text || text.startsWith("Nội dung bạn nói sẽ xuất hiện tại đây")) {
       return "";
@@ -1403,7 +1452,8 @@ Yêu cầu:
 - Giữ nguyên ý chính của người nói.
 - Tránh sử dụng từ vựng quá cầu kỳ hoặc mang tính văn viết.
 - Chỉ trả lại câu trả lời mẫu đã chỉnh sửa.
-
+- Giữ nguyên câu hỏi; chỉ chỉnh sửa phần Answer của từng câu.
+- Nếu có nhiều câu hỏi, giữ đúng thứ tự và trả lời riêng từng câu.
 Bài nói gốc:
 ${text}`;
 

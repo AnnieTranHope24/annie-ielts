@@ -5623,6 +5623,17 @@
       color: white;
     }
 
+    #page-speaking-practice .sp-transcript-block + .sp-transcript-block {
+      margin-top: 16px;
+    }
+
+    #page-speaking-practice .sp-transcript-question {
+      color: var(--teal);
+      font-weight: 700;
+      margin-bottom: 5px;
+      white-space: pre-wrap;
+    }
+
     #page-speaking-practice #speaking-pause-resume svg {
       width: 22px;
       height: 22px;
@@ -5662,6 +5673,10 @@
 
         let finalText = "";
         let interimText = "";
+        let selectedQuestion = null;
+        let activeQuestion = null;
+        let completedAnswers = [];
+        let questionAudioPlaying = false;
 
         let recording = false;
         let paused = false;
@@ -5692,16 +5707,158 @@
           return capitalizeFirst(/[.!?]$/.test(clean) ? clean : clean + ".");
         }
 
-        function renderText() {
-          const combined = [finalText, interimText]
-            .filter(Boolean)
-            .join(" ")
-            .trim();
-
-          transcript.textContent = combined
-            ? capitalizeFirst(combined)
-            : placeholder;
+        function currentAnswer() {
+          return capitalizeFirst(
+            [finalText, interimText].filter(Boolean).join(" ").trim(),
+          );
         }
+
+        function questionText(question) {
+          if (!question?.question) return "";
+
+          const lines = [question.question];
+
+          if (question.part === "2") {
+            if (question.points?.length) {
+              lines.push("You should say:");
+              for (const point of question.points) {
+                lines.push("• " + point);
+              }
+            }
+
+            if (question.followUp) {
+              lines.push("And explain: " + question.followUp);
+            }
+          }
+
+          return lines.join("\n");
+        }
+
+        function sameQuestion(a, b) {
+          if (!a || !b) return a === b;
+          return a.id === b.id && a.part === b.part;
+        }
+
+        function archiveAnswer() {
+          const answer = currentAnswer();
+
+          if (answer) {
+            completedAnswers.push({
+              question: activeQuestion,
+              answer,
+            });
+          }
+
+          finalText = "";
+          interimText = "";
+        }
+
+        function getAnswerRows() {
+          const rows = [...completedAnswers];
+          const answer = currentAnswer();
+
+          if (answer) {
+            rows.push({ question: activeQuestion, answer });
+          }
+
+          return rows;
+        }
+
+        function renderText() {
+          const rows = getAnswerRows();
+
+          // AI receives the exact question even if it is hidden on the page.
+          transcript.dataset.fullTranscript = rows
+            .map((row) => {
+              const question = questionText(row.question);
+              return question
+                ? "Question (Part " +
+                    row.question.part +
+                    "): " +
+                    question +
+                    "\nAnswer: " +
+                    row.answer
+                : row.answer;
+            })
+            .join("\n\n");
+
+          if (!rows.length) {
+            transcript.dataset.visibleTranscript = "";
+            transcript.textContent = placeholder;
+            return;
+          }
+
+          // Do not reveal a hidden question before the learner finishes.
+          const visibleRows = [];
+          const fragment = document.createDocumentFragment();
+
+          for (const row of rows) {
+            const block = document.createElement("div");
+            block.className = "sp-transcript-block";
+
+            const question = questionText(row.question);
+            const showQuestion =
+              question && (!recording || stopping || row.question.visible);
+
+            if (showQuestion) {
+              const heading = document.createElement("div");
+              heading.className = "sp-transcript-question";
+              heading.textContent = question;
+              block.appendChild(heading);
+            }
+
+            const body = document.createElement("div");
+            body.textContent = row.answer;
+            block.appendChild(body);
+            fragment.appendChild(block);
+
+            visibleRows.push(
+              showQuestion ? question + "\n" + row.answer : row.answer,
+            );
+          }
+
+          transcript.dataset.visibleTranscript = visibleRows.join("\n\n");
+          transcript.replaceChildren(fragment);
+        }
+
+        const speakingRoot = $("page-speaking-practice");
+
+        speakingRoot?.addEventListener("sp-current-question", (event) => {
+          selectedQuestion = event.detail || null;
+
+          if (!recording || stopping) return;
+
+          if (sameQuestion(activeQuestion, selectedQuestion)) {
+            // A reveal/hide toggle is not a new answer.
+            activeQuestion = selectedQuestion;
+            renderText();
+            return;
+          }
+
+          // Preserve all recognized text under the OLD question before
+          // associating subsequent speech with the NEW question.
+          stopRecognition();
+          archiveAnswer();
+          activeQuestion = selectedQuestion;
+          renderText();
+
+          // The old recognizer may be ending asynchronously.
+          beginRecognition();
+        });
+
+        speakingRoot?.addEventListener("sp-question-audio-state", (event) => {
+          questionAudioPlaying = Boolean(event.detail?.playing);
+
+          if (!recording || paused || stopping) return;
+
+          if (questionAudioPlaying) {
+            // Do not stop the MediaRecorder, microphone or timer.
+            stopRecognition();
+          } else {
+            // Defer by one task so switching questions can finish first.
+            setTimeout(beginRecognition, 0);
+          }
+        });
 
         function setMessage(text) {
           message.textContent = text;
@@ -6245,6 +6402,7 @@
             !recording ||
             paused ||
             stopping ||
+            questionAudioPlaying ||
             recognition ||
             endingRecognition
           ) {
@@ -6268,7 +6426,13 @@
           r.interimResults = true;
 
           r.onresult = (event) => {
-            if (recognition !== r || paused || stopping || !recording) {
+            if (
+              recognition !== r ||
+              paused ||
+              stopping ||
+              questionAudioPlaying ||
+              !recording
+            ) {
               return;
             }
 
@@ -6323,7 +6487,13 @@
               return;
             }
 
-            if (recognition === r && recording && !paused && !stopping) {
+            if (
+              recognition === r &&
+              recording &&
+              !paused &&
+              !stopping &&
+              !questionAudioPlaying
+            ) {
               try {
                 r.start();
               } catch (_) {
@@ -6482,6 +6652,8 @@
 
             finalText = "";
             interimText = "";
+            completedAnswers = [];
+            activeQuestion = selectedQuestion;
 
             renderText();
 
@@ -6565,6 +6737,7 @@
         $("speaking-clear").addEventListener("click", () => {
           finalText = "";
           interimText = "";
+          completedAnswers = [];
 
           renderText();
         });
@@ -6575,9 +6748,10 @@
 
         $("speaking-copy").addEventListener("click", async () => {
           const text =
-            transcript.textContent === placeholder
+            transcript.dataset.visibleTranscript ??
+            (transcript.textContent === placeholder
               ? ""
-              : transcript.textContent;
+              : transcript.textContent);
 
           if (!text) {
             setMessage("Chưa có văn bản để sao chép.");
@@ -6615,6 +6789,6 @@
     <script src="./writing-lab/data.js?v=4"></script>
     <script src="./writing-lab/app.js?v=11"></script>
     <script src="./speaking-lab/data.js?v=1"></script>
-    <script src="./speaking-lab/app.js?v=13"></script>
+    <script src="./speaking-lab/app.js?v=14"></script>
   </body>
 </html>

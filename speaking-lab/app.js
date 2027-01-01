@@ -262,26 +262,38 @@
   // QUESTION AUDIO
   // ==========================================
 
-  function releaseQuestionAudio(audio) {
-    if (!audio) return;
-
-    audio.onplaying = audio.onended = audio.onerror = null;
-    audio.pause();
-  }
+  let questionAudioContext = null;
+  let questionAudioRequest = null;
 
   function stopQuestionAudio() {
     audioGeneration++;
 
+    if (questionAudioRequest) {
+      questionAudioRequest.abort();
+      questionAudioRequest = null;
+    }
+
     const old = clip;
     clip = null;
 
-    releaseQuestionAudio(old);
+    if (old) {
+      old.onended = null;
+
+      try {
+        old.stop();
+      } catch (_) {}
+
+      try {
+        old.disconnect();
+      } catch (_) {}
+    }
+
     setAudioStatus();
   }
 
   root.addEventListener("sp-stop-question-audio", stopQuestionAudio);
 
-  function playQuestion() {
+  async function playQuestion() {
     if (!isListeningPart() || !currentQuestion) return;
 
     stopQuestionAudio();
@@ -291,55 +303,85 @@
 
     setIconControl(replay, "volume", "Nghe lại câu hỏi");
 
-    if (!item.id || !window.Audio) {
-      setAudioStatus(
-        "Không có audio cho câu hỏi này. Bạn có thể hiện câu hỏi.",
-      );
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext || !item.id) {
+      setAudioStatus("Không có audio cho câu hỏi này.");
       return;
     }
 
     const url = "./speaking-lab/audio/" + encodeURIComponent(item.id) + ".mp3";
 
+    const controller = new AbortController();
+    questionAudioRequest = controller;
+
     setAudioStatus("Đang tải audio…");
 
-    let audio = null;
+    try {
+      if (!questionAudioContext || questionAudioContext.state === "closed") {
+        questionAudioContext = new AudioContext();
+      }
 
-    const isCurrent = () => generation === audioGeneration && clip === audio;
+      const context = questionAudioContext;
 
-    const fail = () => {
-      if (!isCurrent()) return;
+      if (context.state !== "running") {
+        await context.resume();
+      }
 
-      clip = null;
-      releaseQuestionAudio(audio);
+      if (generation !== audioGeneration) return;
+
+      const response = await fetch(url, {
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error("Không tải được " + url);
+      }
+
+      const bytes = await response.arrayBuffer();
+
+      if (generation !== audioGeneration) return;
+
+      const buffer = await context.decodeAudioData(bytes);
+
+      if (generation !== audioGeneration) return;
+
+      if (context.state !== "running") {
+        await context.resume();
+      }
+
+      if (generation !== audioGeneration) return;
+
+      questionAudioRequest = null;
+
+      const source = context.createBufferSource();
+      clip = source;
+
+      source.buffer = buffer;
+      source.connect(context.destination);
+
+      source.onended = () => {
+        if (generation !== audioGeneration || clip !== source) {
+          return;
+        }
+
+        clip = null;
+        source.disconnect();
+        setAudioStatus();
+      };
+
+      source.start(0);
+      setAudioStatus("Đang đọc câu hỏi…");
+    } catch (error) {
+      if (generation !== audioGeneration) return;
+
+      stopQuestionAudio();
+
+      console.warn("[Speaking Lab] Question audio:", error);
 
       setAudioStatus(
         "Không phát được audio. Hãy nhấn Nghe lại hoặc Hiện câu hỏi.",
       );
-    };
-
-    try {
-      audio = new window.Audio();
-      clip = audio;
-      audio.preload = "auto";
-
-      audio.onplaying = () => {
-        if (isCurrent()) setAudioStatus("Đang đọc câu hỏi…");
-      };
-
-      audio.onended = () => {
-        if (!isCurrent()) return;
-
-        clip = null;
-        releaseQuestionAudio(audio);
-        setAudioStatus();
-      };
-
-      audio.onerror = fail;
-      audio.src = url;
-
-      Promise.resolve(audio.play()).catch(fail);
-    } catch (_) {
-      fail();
     }
   }
 

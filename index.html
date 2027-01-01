@@ -2533,7 +2533,7 @@
           </div>
           <div class="speaking-actions">
             <button id="speaking-start" class="primary-cta" type="button">
-              ● Bắt đầu ghi âm
+              ● Bắt đầu
             </button>
             <button
               id="speaking-stop"
@@ -2541,7 +2541,7 @@
               type="button"
               disabled
             >
-              ■ Dừng ghi âm
+              ■ Dừng
             </button>
           </div>
           <p
@@ -5728,20 +5728,21 @@
             ? '<path d="M8 5v14l12-7Z" fill="currentColor" stroke="none"/>'
             : '<path d="M9 5v14m6-14v14" stroke-width="4"/>';
 
-          const label = paused ? "Tiếp tục ghi âm" : "Tạm dừng ghi âm";
+          const label = paused ? "Tiếp tục" : "Tạm dừng";
 
           toggle.innerHTML = `
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        ${icon}
-      </svg>
-    `;
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      ${icon}
+    </svg>
+    <span>${label}</span>
+  `;
 
           toggle.title = label;
           toggle.setAttribute("aria-label", label);

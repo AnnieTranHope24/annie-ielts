@@ -1014,8 +1014,24 @@
   syncVisibility = function () {
     normalSyncVisibility();
 
-    if (doneButton.nextElementSibling !== bookmarkButton) {
-      doneButton.after(bookmarkButton);
+    if (!controls.hidden) {
+      // Part 1 & 3
+      if (doneButton.nextElementSibling !== replay) {
+        doneButton.after(replay);
+      }
+
+      if (replay.nextElementSibling !== reveal) {
+        replay.after(reveal);
+      }
+
+      if (reveal.nextElementSibling !== bookmarkButton) {
+        reveal.after(bookmarkButton);
+      }
+    } else {
+      // Part 2
+      if (doneButton.nextElementSibling !== bookmarkButton) {
+        doneButton.after(bookmarkButton);
+      }
     }
   };
 
@@ -1079,7 +1095,196 @@
 
     refreshReviewMode();
   });
+  // ==========================================
+  // QUESTION TOOLBAR — LABELS & REVIEW LINK
+  // ==========================================
 
+  const baseSetIconControl = setIconControl;
+
+  setIconControl = function (button, icon, label) {
+    baseSetIconControl(button, icon, label);
+
+    const visibleLabel = {
+      "sp-random": "Bỏ qua",
+      "sp-listen-replay": "Nghe lại",
+      "sp-listen-reveal": label,
+      "sp-bookmark": "Cần luyện lại",
+    }[button.id];
+
+    if (!visibleLabel) return;
+
+    const text = document.createElement("span");
+
+    text.textContent = visibleLabel;
+
+    button.appendChild(text);
+    button.classList.add("sp-labeled-button");
+  };
+
+  setIconControl(randomButton, "skip", "Bỏ qua — không tính tiến độ");
+
+  setIconControl(replay, "volume", "Nghe lại câu hỏi");
+  setIconControl(reveal, "eye", "Hiện câu hỏi");
+  setIconControl(bookmarkButton, "bookmark", "Cần luyện lại");
+
+  // ==========================================
+  // CẦN LUYỆN LẠI — GIỐNG WRITING LAB
+  // ==========================================
+
+  const reviewSummary = document.createElement("div");
+
+  reviewSummary.className = "sp-review-summary";
+
+  const reviewHeading = document.createElement("span");
+
+  reviewHeading.className = "sp-review-heading";
+
+  reviewFilter.classList.remove("secondary");
+
+  reviewFilter.replaceChildren(reviewLabel);
+
+  reviewSummary.append(reviewHeading, reviewFilter);
+
+  reviewRow.appendChild(reviewSummary);
+
+  icons.bookmarkChecked = icons.bookmark + '<path d="m9 10 2 2 4-4"/>';
+
+  const baseUpdateReviewUI = updateReviewUI;
+
+  updateReviewUI = function () {
+    baseUpdateReviewUI();
+
+    const count = reviewQuestions(selectedPart).length;
+
+    const marked = bookmarkButton.getAttribute("aria-pressed") === "true";
+
+    setIconControl(
+      bookmarkButton,
+      marked ? "bookmarkChecked" : "bookmark",
+      bookmarkButton.title,
+    );
+
+    reviewHeading.textContent = reviewOnly
+      ? "Đang luyện lại (" + count + ")"
+      : "Cần luyện lại";
+
+    reviewLabel.textContent = reviewOnly ? "Tất cả →" : count + " câu →";
+
+    reviewFilter.setAttribute(
+      "aria-label",
+      reviewOnly
+        ? "Quay về tất cả câu hỏi"
+        : "Luyện lại " + count + " câu trong Part " + selectedPart,
+    );
+  };
+
+  // ==========================================
+  // GIAO DIỆN MỚI
+  // ==========================================
+
+  style.textContent += `
+    #page-speaking-practice .sp-listening-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #page-speaking-practice .sp-audio-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #page-speaking-practice .sp-listening-buttons {
+      margin-left: auto;
+    }
+
+    #page-speaking-practice .sp-icon-button.sp-labeled-button {
+      width: auto !important;
+      min-width: 44px;
+      flex: 0 0 auto !important;
+      padding: 0 12px !important;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #page-speaking-practice .sp-labeled-button svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    #page-speaking-practice .sp-audio-group .sp-icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      min-height: 44px;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    #page-speaking-practice .sp-review-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-sizing: border-box;
+      width: min(100%, 250px);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    #page-speaking-practice .sp-review-heading {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    #page-speaking-practice #sp-review-filter,
+    #page-speaking-practice #sp-review-filter:hover,
+    #page-speaking-practice #sp-review-filter[aria-pressed="true"] {
+      min-height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }
+
+    #page-speaking-practice #sp-bookmark[aria-pressed="true"] {
+      background: #fff;
+      color: var(--teal);
+      border-color: var(--line);
+    }
+
+    #page-speaking-practice #sp-bookmark[aria-pressed="true"]:hover,
+    #page-speaking-practice #sp-bookmark[aria-pressed="true"]:focus-visible {
+      border-color: var(--teal);
+    }
+
+    @media (max-width: 650px) {
+      #page-speaking-practice .sp-listening-layout .sp-listening-buttons {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+  `;
   // ==========================================
   // INITIALIZATION
   // ==========================================
@@ -1234,7 +1439,23 @@ ${text}`;
       type="button"
       class="secondary">
 
-      <span id="sp-prep-value">01:00</span>
+      <svg class="sp-prep-play" viewBox="0 0 24 24"
+  fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true">
+  <path d="m8 5 12 7-12 7V5Z"/>
+</svg>
+
+<svg class="sp-prep-pause" viewBox="0 0 24 24"
+  fill="none" stroke="currentColor" stroke-width="2.5"
+  stroke-linecap="round"
+  aria-hidden="true">
+  <path d="M9 5v14M15 5v14"/>
+</svg>
+
+<span class="sp-prep-label">Chuẩn bị</span>
+
+<span id="sp-prep-value">01:00</span>
     </button>
 
     <div id="sp-prep-overlay" hidden>
@@ -1330,7 +1551,58 @@ ${text}`;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
     }
+#page-speaking-practice #sp-preparation {
+  width: 172px;
+  min-width: 172px;
+}
 
+#page-speaking-practice #sp-preparation:hover {
+  border-color: var(--teal);
+}
+
+#page-speaking-practice #sp-prep-clock {
+  gap: 7px;
+  padding: 0 10px;
+}
+
+#page-speaking-practice #sp-prep-clock svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+#page-speaking-practice .sp-prep-label {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#page-speaking-practice .sp-prep-play,
+#page-speaking-practice .sp-prep-pause,
+#page-speaking-practice .sp-prep-label {
+  display: none;
+}
+
+/* Chưa bắt đầu */
+#page-speaking-practice #sp-preparation[data-mode="idle"] .sp-prep-play,
+#page-speaking-practice #sp-preparation[data-mode="idle"] .sp-prep-label {
+  display: inline-block;
+}
+
+/* Đang đếm ngược */
+#page-speaking-practice #sp-preparation[data-mode="running"] .sp-prep-pause {
+  display: inline-block;
+}
+
+/* Hết giờ — có thể bắt đầu lại */
+#page-speaking-practice #sp-preparation[data-mode="expired"] .sp-prep-play {
+  display: inline-block;
+}
+
+/* Tạm dừng — chỉ hiện hai icon Resume và Reset */
+#page-speaking-practice .sp-prep-paused #sp-prep-clock {
+  visibility: hidden;
+}
     #page-speaking-practice #sp-prep-clock:disabled {
       opacity: 1 !important;
       cursor: default;
@@ -1434,6 +1706,8 @@ ${text}`;
   const isPart2 = () => card.dataset.part === "2" && !skip.disabled;
 
   function setButton(text, title) {
+    wrapper.dataset.mode = mode;
+
     if (value.textContent !== text) {
       value.textContent = text;
     }
@@ -1888,9 +2162,11 @@ ${text}`;
     element.setAttribute("aria-label", label);
   }
 
-  setIcon(start, "mic", "Bắt đầu ghi âm");
+  setIcon(start, "mic", "Bắt đầu");
+  start.insertAdjacentHTML("beforeend", "<span>Bắt đầu</span>");
 
-  setIcon(stop, "stop", "Dừng ghi âm");
+  setIcon(stop, "stop", "Hoàn thành");
+  stop.insertAdjacentHTML("beforeend", "<span>Hoàn thành</span>");
 
   setIcon(download, "download", "Tải bản ghi âm");
 
@@ -2005,19 +2281,44 @@ ${text}`;
       color: var(--teal);
     }
 
-    #page-speaking-practice .rec-compact #speaking-start,
-    #page-speaking-practice .rec-compact #speaking-stop {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-    }
+#page-speaking-practice .rec-compact .speaking-actions #speaking-start,
+#page-speaking-practice .rec-compact .speaking-actions #speaking-pause-resume,
+#page-speaking-practice .rec-compact .speaking-actions #speaking-stop {
+  height: 48px;
+  border-radius: 10px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
 
-    #page-speaking-practice .rec-compact #speaking-start:not(:disabled),
-    #page-speaking-practice .rec-compact #speaking-stop:not(:disabled) {
-      background: var(--teal);
-      color: #fff;
-      border-color: var(--teal);
-    }
+#page-speaking-practice .rec-compact .speaking-actions #speaking-start,
+#page-speaking-practice .rec-compact .speaking-actions #speaking-pause-resume,
+#page-speaking-practice .rec-compact .speaking-actions #speaking-stop {
+width: 128px;
+min-width: 128px;
+padding: 0 12px;
+}
+
+#page-speaking-practice .rec-compact .speaking-actions #speaking-stop {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+#page-speaking-practice .rec-compact #speaking-start:not(:disabled),
+#page-speaking-practice .rec-compact #speaking-pause-resume:not(:disabled) {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+#page-speaking-practice .rec-compact .speaking-actions svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
 
     #page-speaking-practice .rec-compact .rec-icon:disabled {
       opacity: .4;

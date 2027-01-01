@@ -33,9 +33,6 @@
   let revealed = false;
   let audioGeneration = 0;
   let clip = null;
-  let utterance = null;
-
-  const synth = window.speechSynthesis;
 
   // ==========================================
   // QUESTION CONTROLS
@@ -265,111 +262,24 @@
   // QUESTION AUDIO
   // ==========================================
 
+  function releaseQuestionAudio(audio) {
+    if (!audio) return;
+
+    audio.onplaying = audio.onended = audio.onerror = null;
+    audio.pause();
+  }
+
   function stopQuestionAudio() {
     audioGeneration++;
 
-    if (clip) {
-      const old = clip;
+    const old = clip;
+    clip = null;
 
-      clip = null;
-
-      old.onended = old.onerror = null;
-      old.pause();
-    }
-
-    if (utterance) {
-      utterance = null;
-      synth?.cancel();
-    }
-
+    releaseQuestionAudio(old);
     setAudioStatus();
   }
 
-  function chooseVoice() {
-    if (!synth) return null;
-
-    const voices = synth
-      .getVoices()
-      .filter((v) => /^en(?:[-_]|$)/i.test(v.lang));
-
-    const score = (v) => {
-      const name = (v.name + " " + v.voiceURI).toLowerCase();
-
-      let value = 0;
-
-      if (/natural|neural|premium|enhanced/.test(name)) {
-        value += 100;
-      }
-
-      if (/google|online/.test(name)) {
-        value += 45;
-      }
-
-      if (/^en[-_]us$/i.test(v.lang)) {
-        value += 30;
-      }
-
-      if (/^en[-_]gb$/i.test(v.lang)) {
-        value += 20;
-      }
-
-      if (v.default) value += 3;
-
-      return value;
-    };
-
-    return voices.sort((a, b) => score(b) - score(a))[0] || null;
-  }
-
-  synth?.getVoices();
-
-  function speakQuestion(item, generation) {
-    if (generation !== audioGeneration) return;
-
-    if (!synth || !window.SpeechSynthesisUtterance) {
-      setAudioStatus(
-        "Trình duyệt chưa hỗ trợ giọng đọc. Bạn có thể hiện câu hỏi.",
-      );
-
-      return;
-    }
-
-    const u = new window.SpeechSynthesisUtterance(item.question);
-
-    utterance = u;
-
-    const voice = chooseVoice();
-
-    if (voice) u.voice = voice;
-
-    u.lang = voice?.lang || "en-US";
-    u.rate = 0.95;
-    u.pitch = 1;
-    u.volume = 1;
-
-    u.onend = () => {
-      if (generation !== audioGeneration) return;
-
-      utterance = null;
-      setAudioStatus();
-    };
-
-    u.onerror = () => {
-      if (generation !== audioGeneration) return;
-
-      utterance = null;
-
-      setAudioStatus(
-        "Không phát được audio. Hãy nhấn Nghe lại hoặc Hiện câu hỏi.",
-      );
-    };
-
-    try {
-      synth.speak(u);
-    } catch (_) {
-      u.onerror();
-    }
-  }
+  root.addEventListener("sp-stop-question-audio", stopQuestionAudio);
 
   function playQuestion() {
     if (!isListeningPart() || !currentQuestion) return;
@@ -381,53 +291,55 @@
 
     setIconControl(replay, "volume", "Nghe lại câu hỏi");
 
-    setAudioStatus("Đang đọc câu hỏi…");
-
-    const url = [item.audio, item.audioUrl].find(
-      (value) => typeof value === "string" && value.trim(),
-    );
-
-    if (!url || !window.Audio) {
-      speakQuestion(item, generation);
+    if (!item.id || !window.Audio) {
+      setAudioStatus(
+        "Không có audio cho câu hỏi này. Bạn có thể hiện câu hỏi.",
+      );
       return;
     }
 
+    const url = "./speaking-lab/audio/" + encodeURIComponent(item.id) + ".mp3";
+
+    setAudioStatus("Đang tải audio…");
+
+    let audio = null;
+
+    const isCurrent = () => generation === audioGeneration && clip === audio;
+
+    const fail = () => {
+      if (!isCurrent()) return;
+
+      clip = null;
+      releaseQuestionAudio(audio);
+
+      setAudioStatus(
+        "Không phát được audio. Hãy nhấn Nghe lại hoặc Hiện câu hỏi.",
+      );
+    };
+
     try {
-      const audio = new window.Audio(url);
-
+      audio = new window.Audio();
       clip = audio;
+      audio.preload = "auto";
 
-      let fallbackUsed = false;
-
-      const fallback = () => {
-        if (fallbackUsed || generation !== audioGeneration) {
-          return;
-        }
-
-        fallbackUsed = true;
-
-        audio.onended = audio.onerror = null;
-        audio.pause();
-
-        clip = null;
-
-        speakQuestion(item, generation);
+      audio.onplaying = () => {
+        if (isCurrent()) setAudioStatus("Đang đọc câu hỏi…");
       };
 
       audio.onended = () => {
-        if (generation !== audioGeneration) return;
+        if (!isCurrent()) return;
 
         clip = null;
+        releaseQuestionAudio(audio);
         setAudioStatus();
       };
 
-      audio.onerror = fallback;
+      audio.onerror = fail;
+      audio.src = url;
 
-      Promise.resolve(audio.play()).catch(fallback);
+      Promise.resolve(audio.play()).catch(fail);
     } catch (_) {
-      clip = null;
-
-      speakQuestion(item, generation);
+      fail();
     }
   }
 

@@ -5651,6 +5651,7 @@
 
         let recorder = null;
         let stream = null;
+        let previousAudioSessionType = null;
         let recognition = null;
         let endingRecognition = null;
 
@@ -5815,6 +5816,27 @@
         // FINISH RECORDING
         // ==========================================
 
+        function prepareRecordingAudioSession() {
+          try {
+            if (navigator.audioSession) {
+              previousAudioSessionType = navigator.audioSession.type;
+              navigator.audioSession.type = "play-and-record";
+            }
+          } catch (_) {}
+        }
+
+        function restoreRecordingAudioSession() {
+          if (previousAudioSessionType === null) return;
+
+          try {
+            if (navigator.audioSession) {
+              navigator.audioSession.type = previousAudioSessionType;
+            }
+          } catch (_) {}
+
+          previousAudioSessionType = null;
+        }
+
         function finish() {
           freezeTimer();
 
@@ -5828,6 +5850,8 @@
             stream.getTracks().forEach((track) => track.stop());
             stream = null;
           }
+
+          restoreRecordingAudioSession();
 
           const restoreFocus =
             document.activeElement === toggle ||
@@ -6154,6 +6178,12 @@
           start.disabled = true;
 
           try {
+            document
+              .getElementById("page-speaking-practice")
+              ?.dispatchEvent(new Event("sp-stop-question-audio"));
+
+            prepareRecordingAudioSession();
+
             stream = await navigator.mediaDevices.getUserMedia({
               audio: true,
             });
@@ -6397,6 +6427,6 @@
     <script src="./writing-lab/data.js?v=4"></script>
     <script src="./writing-lab/app.js?v=11"></script>
     <script src="./speaking-lab/data.js?v=1"></script>
-    <script src="./speaking-lab/app.js?v=10"></script>
+    <script src="./speaking-lab/app.js?v=11"></script>
   </body>
 </html>

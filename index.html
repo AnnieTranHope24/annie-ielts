@@ -2432,13 +2432,43 @@
                   <div id="wl-session-meter"></div>
                 </div>
               </div>
-              <div id="wl-exercise"></div>
-              <div class="bottom-nav" id="wl-nav">
-                <button id="wl-prev" class="secondary">Câu trước</button>
-                <button id="wl-skip" class="text-button">Bỏ qua</button>
-                <button id="wl-next" class="primary" disabled>
-                  Câu tiếp theo
-                </button>
+              <div class="wl-exercise-shell">
+                <div id="wl-exercise"></div>
+
+                <div class="bottom-nav" id="wl-nav">
+                  <button id="wl-prev" class="secondary" type="button">
+                    Câu trước
+                  </button>
+
+                  <button id="wl-skip" class="secondary" type="button">
+                    Bỏ qua
+                  </button>
+
+                  <button
+                    id="wl-check-ai"
+                    class="secondary"
+                    type="button"
+                    hidden
+                  >
+                    Kiểm tra với AI <span aria-hidden="true">↗</span>
+                  </button>
+
+                  <div
+                    id="wl-assess-buttons"
+                    class="assess-buttons"
+                    role="group"
+                    aria-label="Đánh giá và chuyển câu"
+                    hidden
+                  >
+                    <button class="secondary" type="button" data-self="review">
+                      Cần luyện lại <span aria-hidden="true">→</span>
+                    </button>
+
+                    <button class="primary" type="button" data-self="correct">
+                      Đúng / tương đương <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </section>
           </div>

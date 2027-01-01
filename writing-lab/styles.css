@@ -1369,3 +1369,110 @@
   height: 23px;
   pointer-events: none;
 }
+
+/* Gộp tự đánh giá với thao tác chuyển câu */
+
+#page-writing .bottom-nav .wl-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#page-writing .bottom-nav .assess-buttons {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+#page-writing .bottom-nav .assess-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+#page-writing .bottom-nav .assess-buttons button span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Responsive trên điện thoại */
+
+@media (max-width: 650px) {
+  #page-writing .bottom-nav .assess-buttons {
+    width: 100%;
+  }
+
+  #page-writing .bottom-nav .assess-buttons button {
+    flex: 1 1 auto;
+  }
+}
+/* Gộp bài tập và thanh thao tác vào cùng một khung */
+
+#page-writing .wl-exercise-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 5px 25px #2424240c;
+}
+
+#page-writing .wl-exercise-shell .exercise-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#page-writing #wl-nav {
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 20px 20px;
+}
+
+#page-writing #wl-nav .assess-buttons {
+  width: auto;
+  margin: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+#page-writing #wl-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 750;
+}
+
+#page-writing #wl-nav #wl-prev {
+  padding: 0;
+}
+
+#page-writing #wl-nav button span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Giao diện điện thoại */
+
+@media (max-width: 650px) {
+  #page-writing #wl-nav {
+    padding: 0 14px 16px;
+  }
+
+  #page-writing #wl-nav .assess-buttons {
+    flex: 1 1 100%;
+  }
+
+  #page-writing #wl-nav .assess-buttons button {
+    flex: 0 1 auto;
+  }
+}

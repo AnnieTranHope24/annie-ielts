@@ -711,24 +711,8 @@
         (exact ? " · Trùng khớp ✓" : "") +
         '</div><div class="model-sentence">' +
         rich(current.answer) +
-        "</div>" +
-        (a.draft.trim()
-          ? '<div class="actions">' +
-            '<button type="button" class="secondary" id="wl-check-ai">' +
-            "Kiểm tra với AI ↗</button></div>"
-          : "") +
-        '</div><div class="assessment">' +
-        "<span>Tự đánh giá</span>" +
-        '<div class="assess-buttons">' +
-        '<button class="secondary ' +
-        (a.self === "correct" ? "selected" : "") +
-        '" data-self="correct">✓ Đúng / tương đương</button>' +
-        '<button class="secondary ' +
-        (a.self === "review" ? "review-selected" : "") +
-        '" data-self="review">Cần luyện lại</button>' +
         "</div></div>"
       : "";
-
     // ==============================
     // RENDER EXERCISE CARD
     // ==============================
@@ -937,19 +921,27 @@ Yêu cầu:
     // SELF ASSESSMENT
     // ==============================
 
-    root.querySelectorAll("[data-self]").forEach((btn) => {
+    $("check-ai").hidden = !a.checked || !a.revealed || !a.draft.trim();
+
+    $("assess-buttons").hidden = !a.checked || !a.revealed;
+
+    root.querySelectorAll("#wl-assess-buttons [data-self]").forEach((btn) => {
       btn.onclick = () => {
+        if (!a.checked || !a.revealed || getQ()?.id !== current.id) {
+          return;
+        }
+
         a.self = btn.dataset.self;
 
+        // Lưu kết quả của câu hiện tại
         setRecord(current, a);
 
-        render();
+        // Tự chuyển sang câu tiếp theo
+        go(1);
       };
     });
 
     $("prev").disabled = state.index === 0;
-
-    $("next").disabled = !a.checked || !a.self;
 
     $("prev").innerHTML = `
   <svg viewBox="0 0 24 24" fill="none"
@@ -962,20 +954,6 @@ Yêu cầu:
 
     $("prev").title = "Câu trước";
     $("prev").setAttribute("aria-label", "Câu trước");
-
-    $("next").innerHTML = `
-  <svg viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round"
-    aria-hidden="true" focusable="false">
-    <path d="M5 12h14m-7-7 7 7-7 7"/>
-  </svg>
-`;
-
-    $("next").title =
-      state.index === len - 1 ? "Hoàn thành bộ câu" : "Câu tiếp theo";
-
-    $("next").setAttribute("aria-label", $("next").title);
   }
 
   // ==============================
@@ -1038,8 +1016,6 @@ Yêu cầu:
   };
 
   $("prev").onclick = () => go(-1);
-
-  $("next").onclick = () => go(1);
 
   $("skip").onclick = () => go(1);
 

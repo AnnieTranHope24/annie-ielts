@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ANNIE IELTS | All rights reserved</title>
+    <title>ANNIE IELTS</title>
     <style>
       :root {
         --navy: #242424;
@@ -4454,7 +4454,16 @@
           const b = document.createElement("button");
           b.className = "vowel" + (i === current ? " active" : "");
           b.innerHTML = `<span class="symbol">/${d.ipa}/</span><small>${esc(d.sample)}</small>`;
-          b.onclick = () => select(i);
+          b.onclick = () => {
+            select(i);
+
+            document
+              .querySelector("#pronunciation-ipa-panel .main")
+              ?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+          };
           vowels.appendChild(b);
         });
       }

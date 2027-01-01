@@ -5837,6 +5837,18 @@
           previousAudioSessionType = null;
         }
 
+        function preparePlaybackAudioSession() {
+          if (recording || stopping || stream || start.disabled) return;
+
+          try {
+            if (navigator.audioSession) {
+              navigator.audioSession.type = "playback";
+            }
+          } catch (_) {}
+        }
+
+        audio.addEventListener("play", preparePlaybackAudioSession);
+
         function finish() {
           freezeTimer();
 
@@ -5950,7 +5962,90 @@
 
           return window.__annieMp3Loader;
         }
+        function getRecordingRanges(buffer, channels, gain = 1) {
+          const rate = buffer.sampleRate;
+          const frameSize = Math.max(1, Math.round(rate * 0.02));
 
+          const minSilence = Math.round(rate * 1.5);
+          const keepHalf = Math.round(rate * 0.35);
+
+          const quietRms = 0.006;
+          const quietPeak = 0.03;
+
+          const data = Array.from({ length: channels }, (_, i) =>
+            buffer.getChannelData(i),
+          );
+
+          const cuts = [];
+
+          let silenceStart = -1;
+          let hasSound = false;
+
+          function finishSilence(end) {
+            if (silenceStart < 0) return;
+
+            if (end - silenceStart >= minSilence) {
+              cuts.push([silenceStart + keepHalf, end - keepHalf]);
+            }
+
+            silenceStart = -1;
+          }
+
+          for (let from = 0; from < buffer.length; from += frameSize) {
+            const to = Math.min(from + frameSize, buffer.length);
+
+            let quiet = true;
+
+            for (const samples of data) {
+              let sum = 0;
+              let peak = 0;
+
+              for (let i = from; i < to; i++) {
+                const value = Math.abs(samples[i]);
+
+                sum += value * value;
+                peak = Math.max(peak, value);
+              }
+
+              const rms = Math.sqrt(sum / (to - from)) * gain;
+
+              if (rms >= quietRms || peak * gain >= quietPeak) {
+                quiet = false;
+                break;
+              }
+            }
+
+            if (quiet) {
+              if (silenceStart < 0) silenceStart = from;
+            } else {
+              hasSound = true;
+              finishSilence(from);
+            }
+          }
+
+          finishSilence(buffer.length);
+
+          if (!hasSound || !cuts.length) {
+            return [[0, buffer.length]];
+          }
+
+          const ranges = [];
+          let cursor = 0;
+
+          for (const [from, to] of cuts) {
+            if (from > cursor) {
+              ranges.push([cursor, from]);
+            }
+
+            cursor = to;
+          }
+
+          if (cursor < buffer.length) {
+            ranges.push([cursor, buffer.length]);
+          }
+
+          return ranges;
+        }
         async function encodeMp3(blob) {
           const lame = await loadMp3Encoder();
 
@@ -5978,36 +6073,98 @@
               ? sampleRate
               : 44100;
 
+            // Measure typical active speech level, rather than a single peak.
+            const frameSize = Math.max(1, Math.round(sampleRate * 0.04));
+            const channelData = Array.from({ length: channels }, (_, i) =>
+              decoded.getChannelData(i),
+            );
+            const levels = [];
+            let rawPeak = 0;
+
+            for (let from = 0; from < decoded.length; from += frameSize) {
+              const to = Math.min(from + frameSize, decoded.length);
+              let level = 0;
+
+              for (const samples of channelData) {
+                let sum = 0;
+                for (let i = from; i < to; i++) {
+                  sum += samples[i] * samples[i];
+                  rawPeak = Math.max(rawPeak, Math.abs(samples[i]));
+                }
+                level = Math.max(level, Math.sqrt(sum / (to - from)));
+              }
+
+              if (level >= 0.0025) levels.push(level);
+            }
+
+            levels.sort((a, b) => a - b);
+            const typicalLevel =
+              levels.length >= 3
+                ? levels[Math.floor((levels.length - 1) * 0.7)]
+                : 0;
+
+            const voiceBoost =
+              typicalLevel > 0
+                ? Math.min(6, Math.max(1, 0.12 / typicalLevel))
+                : 1;
+
+            // Detect long pauses before boosting, to preserve silence trimming.
+            const silenceGain =
+              rawPeak > 0.005 ? Math.min(3, Math.max(1, 0.85 / rawPeak)) : 1;
+            const originalRanges = getRecordingRanges(
+              decoded,
+              channels,
+              silenceGain,
+            );
+
             let buffer = decoded;
 
-            if (targetRate !== sampleRate) {
-              const offline = new OfflineAudioContext(
+            if (targetRate !== sampleRate || voiceBoost > 1.01) {
+              const OfflineContext =
+                window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+              const offline = new OfflineContext(
                 channels,
                 Math.ceil(decoded.duration * targetRate),
                 targetRate,
               );
 
               const source = offline.createBufferSource();
-
               source.buffer = decoded;
-              source.connect(offline.destination);
-              source.start();
 
+              if (voiceBoost > 1.01) {
+                const boost = offline.createGain();
+                boost.gain.value = voiceBoost;
+
+                const compressor = offline.createDynamicsCompressor();
+                compressor.threshold.value = -16;
+                compressor.knee.value = 12;
+                compressor.ratio.value = 4;
+                compressor.attack.value = 0.003;
+                compressor.release.value = 0.18;
+
+                source.connect(boost);
+                boost.connect(compressor);
+                compressor.connect(offline.destination);
+              } else {
+                source.connect(offline.destination);
+              }
+
+              source.start(0);
               buffer = await offline.startRendering();
             }
-            // Normalize recording volume
-            let peak = 0;
 
+            // Leave headroom after compression; never hard-boost by peak alone.
+            let peak = 0;
             for (let channel = 0; channel < channels; channel++) {
               const samples = buffer.getChannelData(channel);
-
               for (let i = 0; i < samples.length; i++) {
                 peak = Math.max(peak, Math.abs(samples[i]));
               }
             }
 
-            const gain =
-              peak > 0.005 ? Math.min(3, Math.max(1, 0.85 / peak)) : 1;
+            const gain = peak > 0.9 ? 0.9 / peak : 1;
+
             const encoder = new lame.Mp3Encoder(channels, targetRate, 128);
 
             const output = [];
@@ -6030,22 +6187,38 @@
               return pcm;
             }
 
-            for (let offset = 0; offset < buffer.length; offset += blockSize) {
-              const end = Math.min(offset + blockSize, buffer.length);
+            const scale = buffer.sampleRate / sampleRate;
+            const ranges = originalRanges.map(([from, to]) => [
+              Math.min(buffer.length, Math.round(from * scale)),
+              to === decoded.length
+                ? buffer.length
+                : Math.min(buffer.length, Math.round(to * scale)),
+            ]);
 
-              const left = pcmChunk(0, offset, end);
+            let processedBlocks = 0;
 
-              const bytes =
-                channels === 2
-                  ? encoder.encodeBuffer(left, pcmChunk(1, offset, end))
-                  : encoder.encodeBuffer(left);
+            for (const [rangeStart, rangeEnd] of ranges) {
+              for (
+                let offset = rangeStart;
+                offset < rangeEnd;
+                offset += blockSize
+              ) {
+                const end = Math.min(offset + blockSize, rangeEnd);
 
-              if (bytes.length) {
-                output.push(new Uint8Array(bytes));
-              }
+                const left = pcmChunk(0, offset, end);
 
-              if (offset % (blockSize * 16) === 0) {
-                await new Promise((resolve) => setTimeout(resolve, 0));
+                const bytes =
+                  channels === 2
+                    ? encoder.encodeBuffer(left, pcmChunk(1, offset, end))
+                    : encoder.encodeBuffer(left);
+
+                if (bytes.length) {
+                  output.push(new Uint8Array(bytes));
+                }
+
+                if (++processedBlocks % 16 === 0) {
+                  await new Promise((resolve) => setTimeout(resolve, 0));
+                }
               }
             }
 
@@ -6234,16 +6407,14 @@
 
                 audioUrl = URL.createObjectURL(blob);
 
-                audio.src = audioUrl;
-                audio.load();
-
-                playback.hidden = false;
+                playback.hidden = true;
                 download.hidden = true;
 
                 download.removeAttribute("href");
 
                 finish();
-                setMessage("");
+                preparePlaybackAudioSession();
+                setMessage("Đang xử lý bản ghi…");
 
                 try {
                   const mp3 = await encodeMp3(blob);
@@ -6264,10 +6435,15 @@
                   download.download = "annie-ielts-luyen-noi.mp3";
 
                   download.hidden = false;
+                  playback.hidden = false;
 
                   setMessage("");
                 } catch (error) {
                   if (token !== conversionToken) return;
+
+                  audio.src = audioUrl;
+                  audio.load();
+                  playback.hidden = false;
 
                   setMessage(
                     "Không thể tạo MP3: " +

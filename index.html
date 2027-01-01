@@ -5995,7 +5995,19 @@
 
               buffer = await offline.startRendering();
             }
+            // Normalize recording volume
+            let peak = 0;
 
+            for (let channel = 0; channel < channels; channel++) {
+              const samples = buffer.getChannelData(channel);
+
+              for (let i = 0; i < samples.length; i++) {
+                peak = Math.max(peak, Math.abs(samples[i]));
+              }
+            }
+
+            const gain =
+              peak > 0.005 ? Math.min(3, Math.max(1, 0.85 / peak)) : 1;
             const encoder = new lame.Mp3Encoder(channels, targetRate, 128);
 
             const output = [];
@@ -6007,7 +6019,7 @@
               const pcm = new Int16Array(floats.length);
 
               for (let i = 0; i < floats.length; i++) {
-                const value = Math.max(-1, Math.min(1, floats[i]));
+                const value = Math.max(-1, Math.min(1, floats[i] * gain));
 
                 pcm[i] =
                   value < 0

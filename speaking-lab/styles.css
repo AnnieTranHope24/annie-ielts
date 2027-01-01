@@ -135,3 +135,10 @@
 #page-speaking-practice .sp-question-card {
   border-left: 1px solid var(--line);
 }
+
+/* Hover trên tab Part đang được chọn */
+#page-speaking-practice .sp-part.active:not(:disabled):hover {
+  background: #891a27;
+  border-color: var(--teal);
+  color: #fff;
+}
